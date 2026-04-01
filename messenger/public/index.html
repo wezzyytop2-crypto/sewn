@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ellie</title>
+  <meta name="theme-color" content="#6C5CE7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ellie">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236C5CE7'/%3E%3Cstop offset='100%25' stop-color='%23A29BFE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)'/%3E%3Ctext x='50' y='65' text-anchor='middle' font-family='Arial' font-weight='700' font-size='48' fill='white'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-bg">
+      <div class="auth-bg-shape auth-bg-shape-1"></div>
+      <div class="auth-bg-shape auth-bg-shape-2"></div>
+      <div class="auth-bg-shape auth-bg-shape-3"></div>
+    </div>
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">
+            <svg viewBox="0 0 56 56" width="56" height="56" fill="none">
+              <path d="M14 18c0-1.1.9-2 2-2h24c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H22l-6 6V34h-2c-1.1 0-2-.9-2-2V18z" fill="white" opacity="0.95"/>
+              <circle cx="23" cy="25" r="2" fill="#6C5CE7"/>
+              <circle cx="33" cy="25" r="2" fill="#6C5CE7"/>
+              <path d="M22 29c1.5 2 4 3.5 6 3.5s4.5-1.5 6-3.5" stroke="#6C5CE7" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+        </div>
+        <h1 class="auth-title">Ellie</h1>
+        <p class="auth-subtitle" id="auth-subtitle">Войдите, чтобы продолжить</p>
+        <form id="auth-form">
+          <div class="input-group" id="name-group" style="display:none">
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="#999" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+              <input type="text" id="auth-name" placeholder="Ваше имя" autocomplete="name">
+            </div>
+          </div>
+          <div class="input-group">
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="#999" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+              <input type="text" id="auth-username" placeholder="Логин" autocomplete="username">
+            </div>
+          </div>
+          <div class="input-group">
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="#999" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM12 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+              <input type="password" id="auth-password" placeholder="Пароль" autocomplete="current-password">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="auth-btn">
+            <span>Войти</span>
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="white" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+          </button>
+          <div class="auth-error" id="auth-error"></div>
+          <p class="auth-switch">
+            <span id="auth-toggle">Нет аккаунта? <strong>Создать</strong></span>
+          </p>
+        </form>
+      </div>
+      <div class="auth-footer">Ellie Messenger &middot; Приватное общение</div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-screen" class="screen">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="icon-btn sidebar-icon-btn" id="menu-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <div class="sidebar-brand">Ellie</div>
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" id="search-input" placeholder="Поиск...">
+        </div>
+      </div>
+      <div class="chat-list" id="chat-list"></div>
+
+      <!-- Sidebar Menu -->
+      <div class="sidebar-menu" id="sidebar-menu">
+        <div class="sidebar-menu-overlay" id="sidebar-menu-overlay"></div>
+        <div class="sidebar-menu-content">
+          <div class="sidebar-menu-header">
+            <div class="sidebar-menu-header-top">
+              <div class="menu-user-avatar" id="menu-user-avatar"></div>
+            </div>
+            <div class="menu-user-name" id="menu-user-name"></div>
+            <div class="menu-app-name">Ellie Messenger</div>
+          </div>
+          <div class="sidebar-menu-items">
+            <div class="menu-item" id="menu-new-chat">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+              <span>Новый чат</span>
+            </div>
+            <div class="menu-item" id="menu-import">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+              <span>Импорт из Telegram</span>
+            </div>
+            <div class="menu-item" id="menu-settings">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+              <span>Настройки</span>
+            </div>
+            <div class="menu-separator"></div>
+            <div class="menu-item menu-item-danger" id="menu-logout">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+              <span>Выйти</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area" id="chat-area">
+      <div class="chat-wallpaper">
+        <div class="wallpaper-deco wallpaper-deco-1"></div>
+        <div class="wallpaper-deco wallpaper-deco-2"></div>
+        <div class="wallpaper-deco wallpaper-deco-3"></div>
+        <div class="wallpaper-deco wallpaper-deco-4"></div>
+        <div class="wallpaper-deco wallpaper-deco-5"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-state-inner">
+          <div class="empty-illustration">
+            <div class="empty-phone">
+              <div class="empty-phone-header">
+                <div class="empty-phone-dot"></div>
+                <div class="empty-phone-line" style="width:60px"></div>
+              </div>
+              <div class="empty-phone-msg empty-phone-msg-in">
+                <div class="empty-phone-bubble-in">
+                  <div class="empty-phone-line" style="width:90px"></div>
+                  <div class="empty-phone-line" style="width:55px"></div>
+                </div>
+              </div>
+              <div class="empty-phone-msg empty-phone-msg-out">
+                <div class="empty-phone-bubble-out">
+                  <div class="empty-phone-line" style="width:70px;background:rgba(255,255,255,0.5)"></div>
+                  <div class="empty-phone-line" style="width:45px;background:rgba(255,255,255,0.5)"></div>
+                </div>
+              </div>
+              <div class="empty-phone-msg empty-phone-msg-in">
+                <div class="empty-phone-bubble-in">
+                  <div class="empty-phone-line" style="width:80px"></div>
+                </div>
+              </div>
+              <div class="empty-phone-msg empty-phone-msg-out">
+                <div class="empty-phone-bubble-out">
+                  <div class="empty-phone-line" style="width:100px;background:rgba(255,255,255,0.5)"></div>
+                </div>
+              </div>
+            </div>
+            <div class="empty-sparkles">
+              <div class="empty-sparkle" style="top:10%;left:15%;animation-delay:0s"></div>
+              <div class="empty-sparkle" style="top:25%;right:10%;animation-delay:0.5s"></div>
+              <div class="empty-sparkle" style="bottom:20%;left:20%;animation-delay:1s"></div>
+              <div class="empty-sparkle" style="top:60%;right:20%;animation-delay:1.5s"></div>
+            </div>
+          </div>
+          <h2 class="empty-title">Ellie</h2>
+          <p class="empty-text">Быстрый и удобный мессенджер<br>с поддержкой голосовых и видеосообщений</p>
+          <div class="empty-features">
+            <div class="empty-feature">
+              <div class="empty-feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+              </div>
+              <span>Сообщения</span>
+            </div>
+            <div class="empty-feature">
+              <div class="empty-feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+              </div>
+              <span>Голосовые</span>
+            </div>
+            <div class="empty-feature">
+              <div class="empty-feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              </div>
+              <span>Кружки</span>
+            </div>
+            <div class="empty-feature">
+              <div class="empty-feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+              </div>
+              <span>Импорт</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Header -->
+      <div class="chat-header" id="chat-header" style="display:none">
+        <button class="icon-btn back-btn" id="back-btn">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="chat-header-avatar" id="chat-header-avatar"></div>
+        <div class="chat-header-info">
+          <div class="chat-header-name" id="chat-header-name"></div>
+          <div class="chat-header-status" id="chat-header-status"></div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="icon-btn header-action-btn" title="Поиск">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-container" id="messages-container" style="display:none">
+        <div class="messages-list" id="messages-list"></div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area" id="input-area" style="display:none">
+        <div class="reply-preview" id="reply-preview" style="display:none">
+          <div class="reply-preview-bar"></div>
+          <div class="reply-preview-content">
+            <div class="reply-preview-name" id="reply-preview-name"></div>
+            <div class="reply-preview-text" id="reply-preview-text"></div>
+          </div>
+          <button class="reply-close" id="reply-close">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="input-row">
+          <button class="icon-btn input-icon-btn" id="attach-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 015 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6h-1.5v9.5a2.5 2.5 0 005 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6H16.5z"/></svg>
+          </button>
+          <div class="text-input-wrap">
+            <div class="text-input" id="message-input" contenteditable="true" data-placeholder="Написать сообщение..."></div>
+          </div>
+          <button class="icon-btn input-icon-btn voice-btn" id="voice-btn" title="Голосовое сообщение">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+          </button>
+          <button class="icon-btn input-icon-btn video-btn" id="video-btn" title="Кружок">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          </button>
+          <button class="icon-btn input-icon-btn send-btn" id="send-btn" style="display:none">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Chat Modal -->
+    <div class="modal" id="new-chat-modal" style="display:none">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Новый чат</h3>
+          <button class="modal-close" id="new-chat-close">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="user-search" placeholder="Поиск пользователей..." class="modal-input">
+          <div class="user-list" id="user-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal" id="import-modal" style="display:none">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Импорт из Telegram</h3>
+          <button class="modal-close" id="import-close">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="import-hint">Экспортируйте чат из Telegram Desktop:<br><strong>Чат &rarr; &hellip; &rarr; Экспорт истории чата &rarr; JSON</strong></p>
+          <div class="profile-section">
+            <label class="profile-label">Привязать к пользователю (для переписки)</label>
+            <select id="import-target-user" class="modal-input">
+              <option value="">Только просмотр (архив)</option>
+            </select>
+          </div>
+          <label class="file-label" id="json-label">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
+            <input type="file" id="import-json" accept=".json">
+            <span>Выберите result.json</span>
+          </label>
+          <label class="file-label" id="media-label">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M2 6H0v5h.01L0 20c0 1.1.9 2 2 2h18v-2H2V6zm20-2h-8l-2-2H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM7 15l4.5-6 3.5 4.51 2.5-3.01L21 15H7z"/></svg>
+            <input type="file" id="import-media" multiple accept="audio/*,video/*">
+            <span>Медиафайлы (голосовые, кружки)</span>
+          </label>
+          <div id="import-status"></div>
+          <button class="btn-primary" id="import-btn">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="white" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            <span>Импортировать</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Settings Modal -->
+    <div class="modal" id="profile-modal" style="display:none">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Настройки профиля</h3>
+          <button class="modal-close" id="profile-close">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="profile-avatar-section">
+            <div class="profile-avatar-wrapper" id="profile-avatar-wrapper">
+              <div class="profile-avatar-display" id="profile-avatar-display"></div>
+              <div class="profile-avatar-overlay">
+                <svg viewBox="0 0 24 24" width="24" height="24"><path fill="white" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span>Изменить</span>
+              </div>
+              <input type="file" id="profile-avatar-input" accept="image/*" style="display:none">
+            </div>
+            <div class="profile-username" id="profile-username"></div>
+          </div>
+
+          <div class="profile-section">
+            <label class="profile-label">Имя</label>
+            <input type="text" id="profile-name" class="modal-input" placeholder="Ваше имя">
+          </div>
+
+          <div class="profile-divider"></div>
+
+          <div class="profile-section">
+            <label class="profile-label">Сменить пароль</label>
+            <input type="password" id="profile-current-pw" class="modal-input" placeholder="Текущий пароль">
+            <input type="password" id="profile-new-pw" class="modal-input" placeholder="Новый пароль">
+          </div>
+
+          <div id="profile-status"></div>
+          <button class="btn-primary" id="profile-save-btn">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="white" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <span>Сохранить</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Recording Overlay -->
+    <div class="recording-overlay" id="voice-recording" style="display:none">
+      <div class="recording-indicator">
+        <div class="recording-dot"></div>
+        <span class="recording-time" id="voice-time">0:00</span>
+      </div>
+      <div class="recording-waveform" id="voice-waveform"></div>
+      <div class="recording-actions">
+        <button class="recording-cancel" id="voice-cancel">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path fill="white" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+        <button class="recording-send" id="voice-send">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path fill="white" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Video Circle Recording Overlay -->
+    <div class="circle-recording-overlay" id="circle-recording" style="display:none">
+      <div class="circle-recording-container">
+        <div class="circle-video-preview">
+          <video id="circle-preview" autoplay muted playsinline></video>
+          <canvas id="circle-progress-ring" width="260" height="260"></canvas>
+        </div>
+        <div class="circle-time" id="circle-time">0:00</div>
+        <div class="circle-actions">
+          <button class="recording-cancel" id="circle-cancel">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="white" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+          <button class="circle-record-btn" id="circle-record-btn">
+            <div class="circle-record-inner"></div>
+          </button>
+          <button class="recording-send" id="circle-send" style="display:none">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="white" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js?v=2"></script>
+</body>
+</html>

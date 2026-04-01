@@ -1,0 +1,22 @@
+{
+  "name": "Ellie Messenger",
+  "short_name": "Ellie",
+  "description": "Fast and private messenger with voice and video messages",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#6C5CE7",
+  "theme_color": "#6C5CE7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

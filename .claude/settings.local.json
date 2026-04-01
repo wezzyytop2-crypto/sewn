@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m venv venv)",
+      "Bash(source venv/Scripts/activate)",
+      "Bash(pip install -r requirements.txt)",
+      "Bash(venv/Scripts/python.exe -m pip install -r requirements.txt)",
+      "Bash(venv/Scripts/python.exe -m scripts.prepare_dataset)",
+      "Bash(venv/Scripts/python.exe -m scripts.build_index)",
+      "Bash(curl -s -X POST -F \"file=@data/dataset/datasets/train_images/MEN-Denim-id_00000080-01_7_additional.png\" http://localhost:8000/search)",
+      "Bash(venv/Scripts/python.exe -m json.tool)",
+      "Bash(curl -v -X POST -F \"file=@data/dataset/datasets/train_images/MEN-Denim-id_00000080-01_7_additional.png\" http://localhost:8000/search)",
+      "Bash(curl -s -X POST -F \"file=@data/dataset/datasets/train_images/MEN-Denim-id_00000080-01_7_additional.png\" http://127.0.0.1:8000/search)",
+      "Bash(curl -s http://127.0.0.1:8000/)",
+      "Bash(curl -v http://127.0.0.1:8000/)",
+      "Bash(venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000)",
+      "Bash(curl -s -w \"\\\\nHTTP_CODE:%{http_code}\\\\n\" http://127.0.0.1:8000/)",
+      "Bash(curl -s -w \"\\\\nHTTP_CODE:%{http_code}\\\\n\" -X POST -F \"file=@data/dataset/datasets/train_images/MEN-Denim-id_00000080-01_7_additional.png\" http://127.0.0.1:8000/search)",
+      "Bash(KMP_DUPLICATE_LIB_OK=TRUE venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000)",
+      "Bash(venv/Scripts/python.exe run.py)",
+      "Bash(curl -s -X POST -F \"file=@/c/Users/Olli/fashion-search/data/dataset/datasets/train_images/WOMEN-Dresses-id_00000637-01_7_additional.png\" http://127.0.0.1:8000/search)",
+      "Bash(ls /c/Users/Olli/fashion-search/data/dataset/datasets/train_images/WOMEN-Dresses*)",
+      "Bash(curl -s -X POST -F \"file=@/c/Users/Olli/fashion-search/data/dataset/datasets/train_images/WOMEN-Dresses-id_00000002-02_4_full.png\" http://127.0.0.1:8000/search)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} %{content_type}\" http://127.0.0.1:8000/images/data/dataset/datasets/train_images/WOMEN-Dresses-id_00000002-02_4_full.png)",
+      "Bash(venv/Scripts/pip.exe install torch torchvision --index-url https://download.pytorch.org/whl/cu126)",
+      "Bash(cmd //c \"taskkill /IM python.exe /F\")"
+    ]
+  }
+}

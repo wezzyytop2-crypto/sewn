@@ -1,0 +1,114 @@
+# SEWN — AI Fashion Search Engine
+
+## Project Overview
+- **Name**: SEWN (sewn.network)
+- **Goal**: Upload a photo → AI detects clothing items → finds matching products across stores
+- **Stack**: FastAPI backend, Next.js frontend, OpenCLIP ViT-L-14, FAISS, SQLite (→ Supabase pgvector)
+- **Quality**: Production quality, NOT MVP. Final result should look polished.
+- **Language**: Developer communicates in Russian, code/comments in English
+
+## Architecture Pipeline
+```
+User photo → Grounding DINO (detect clothes) → SAM 2 (segment) → crop with mask
+→ CLIP ViT-L-14 embedding (768-dim) → category-specific FAISS/pgvector search → top-50
+→ re-ranker (color, style, price) → top-k results
+```
+
+## Database
+- **Path**: `data/catalog.db` (SQLite)
+- **Table `products`**: id, style_color, name, subtitle, color, brand, product_type, gender, price, original_price, currency, discounted, url, image_url, category, source
+- **Table `product_images`**: id, product_id (FK), image_url, position (0=front, 1=back, etc.)
+- **Current stats (as of March 2026)**:
+  - farfetch: 43,156 (scraper running, growing)
+  - ssense: 14,470
+  - adidas: 13,029
+  - nike: 11,076
+  - zara: 3,653
+  - uniqlo: 1,265
+  - **TOTAL: ~86,649**
+- product_images: 18,503 photos for 4,507 products (SSENSE detail pass in progress)
+- Zara URLs: Fixed format `https://www.zara.com/us/en/-p{id}.html`
+- Categories TODO: Farfetch saves `farfetch_{slug}`, SSENSE categories empty — need normalization
+
+## Scrapers
+- `scripts/scrape_nike.py` — Nike internal API (done, 11K products)
+- `scripts/scrape_adidas.py` — Adidas API (done, 13K products)
+- `scripts/scrape_zara.py` — Zara category API (done, 3.6K products)
+- `scripts/scrape_uniqlo.py` — Uniqlo search API (done, 1.3K products)
+- `scripts/scrape_hm.py` — H&M (rate limited, partial)
+- `scripts/scrape_ssense_v2.py` — SSENSE via Playwright+stealth, by brand with pagination
+  - 334 brands x 2 genders, `--resume` flag, progress in `data/ssense_scrape_progress.json`
+  - Done scraping product list (14,470 products)
+- `scripts/scrape_farfetch.py` — Farfetch via Playwright+stealth, 51 brands x 2 genders
+  - Currently running, 43K+ products collected
+  - Resume support via `data/farfetch_progress.json`
+- `scripts/ssense_detail_pass.py` — Second pass for SSENSE: collects additional photos, colors, descriptions
+  - Uses INITIAL_STATE.products.current for clean data
+  - Progress: 4,507/14,470 products done
+  - Saves to product_images table + updates color in products table
+
+## Embeddings
+- `scripts/build_embeddings.py` — CLIP ViT-L-14 (768-dim), resumable, checkpoint every 100
+- `scripts/colab_embeddings.ipynb` — Google Colab version with T4 GPU (faster)
+  - Parallel image downloading (ThreadPoolExecutor, 16 workers)
+  - ~26K embeddings generated so far
+- Output: `data/embeddings/embeddings.npy`, `product_ids.npy`, `data/faiss.index`
+
+## Multi-image Strategy
+- Each product has 3-6 images (front, back, side, detail)
+- **ALL images get CLIP embeddings** (better matching from any angle)
+- **Only ONE main image displayed** in search results (image_url from products table)
+- If user photos back of jacket → matches back-view embedding → shows front-view main photo
+
+## Execution Plan (in order)
+1. ✅ Scrape SSENSE product list (14,470 done)
+2. 🔄 Farfetch scraper running (43K+ products, men done, women in progress)
+3. 🔄 SSENSE detail pass — collecting photos + colors (4,507/14,470)
+4. ⬜ Farfetch detail pass — collect additional photos, colors, descriptions
+5. ⬜ Generate CLIP embeddings for ALL product images (not just first photo)
+6. ⬜ Normalize categories → `normalized_category` column (tops, bottoms, outerwear, shoes, bags, accessories)
+7. ⬜ Grounding DINO + SAM 2 for clothing detection/segmentation
+8. ⬜ Re-crop catalog photos with segmentation → clean embeddings per category
+9. ⬜ Category-specific FAISS indexes (or pgvector)
+10. ⬜ Supabase migration (PostgreSQL + pgvector)
+11. ⬜ Modal serverless GPU for inference (CLIP + DINO + SAM)
+12. ⬜ Claude API chatbot with intent parsing
+13. ⬜ Next.js UI: upload → hotspots → results → chat
+14. ⬜ Re-ranker + color matching
+15. ⬜ Auto-update data pipeline
+
+## Key Technical Decisions
+- **Segmentation masks (SAM 2)** preferred over bounding box crops
+- **Multiple images per product** — second scraping pass, separate table
+- **Category-aware search** — search within same category only (jacket→jackets, not shoes)
+- **Embeddings from ALL photos** but only one photo displayed in results
+- Both Farfetch and SSENSE require **Playwright + stealth** (403 with plain requests)
+- Detail pass can run **2 parallel workers** (start + end) with SQLite WAL mode for 2x speed
+- User has BlancVPN (VLESS) — can provide 1 extra proxy IP if needed
+
+## Category Taxonomy (planned)
+jacket, coat, blazer, hoodie, sweater, shirt, t-shirt, polo, pants, jeans,
+shorts, dress, skirt, shoes, sneakers, boots, heels, bag, hat, scarf, swimwear, suit, accessories
+
+## Services (planned)
+- Next.js frontend (existing in `web/`)
+- FastAPI backend (existing in `app/`)
+- Modal serverless GPU (CLIP + DINO + SAM inference)
+- Supabase PostgreSQL + pgvector
+- Claude API (chatbot, intent parsing)
+
+## File Structure
+```
+app/              — FastAPI backend
+web/              — Next.js frontend
+scripts/          — Scrapers and data processing
+data/             — SQLite DB, FAISS index, embeddings (gitignored)
+landing/          — Landing page variants
+```
+
+## Important Notes
+- Don't send too many requests to avoid IP bans
+- SSENSE INITIAL_STATE contains clean product data (images, primaryColor, description)
+- Farfetch CDN images work fine (public CDN, no auth)
+- SSENSE image_url in products table is often broken (truncated) — use product_images table
+- data/ folder is gitignored (too large for GitHub)

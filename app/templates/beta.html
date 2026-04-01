@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SEWN — AI Fashion Search</title>
+    <meta name="description" content="Upload any outfit photo and instantly find similar items from 300+ brands. Visual AI-powered fashion search.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ══════════════════════════════════════
+           1. Tokens & Reset
+           ══════════════════════════════════════ */
+        :root {
+            --bg: #ffffff;
+            --bg-alt: #fafafa;
+            --bg-card: #ffffff;
+            --bg-card-hover: #fafafa;
+            --text: #0a0a0a;
+            --text-secondary: #525252;
+            --text-muted: #a3a3a3;
+            --border: #e5e5e5;
+            --border-subtle: #f0f0f0;
+            --accent: #0a0a0a;
+            --accent-hover: #262626;
+            --accent-light: #f5f5f5;
+            --nav-bg: rgba(255,255,255,0.82);
+            --glow-1: rgba(120,119,198,0.12);
+            --glow-2: rgba(255,150,200,0.10);
+            --radius: 12px;
+            --radius-lg: 20px;
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.07);
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+            /* Chat-specific */
+            --sidebar-bg: #0a0a0a;
+            --sidebar-text: #fafafa;
+            --sidebar-muted: #636363;
+            --sidebar-w: 70px;
+            --chat-bg: #ffffff;
+            --chat-input-bg: #f5f5f5;
+            --msg-user-bg: #0a0a0a;
+            --msg-user-text: #fafafa;
+            --msg-bot-bg: #f5f5f5;
+            --msg-bot-text: #0a0a0a;
+            color-scheme: light dark;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0a0a0a;
+                --bg-alt: #111111;
+                --bg-card: #141414;
+                --bg-card-hover: #1a1a1a;
+                --text: #fafafa;
+                --text-secondary: #a3a3a3;
+                --text-muted: #636363;
+                --border: #262626;
+                --border-subtle: #1a1a1a;
+                --accent: #fafafa;
+                --accent-hover: #d4d4d4;
+                --accent-light: #1a1a1a;
+                --nav-bg: rgba(10,10,10,0.82);
+                --glow-1: rgba(120,119,198,0.08);
+                --glow-2: rgba(255,150,200,0.06);
+                --sidebar-bg: #0a0a0a;
+                --sidebar-text: #fafafa;
+                --sidebar-muted: #636363;
+                --chat-bg: #111111;
+                --chat-input-bg: #1a1a1a;
+                --msg-user-bg: #fafafa;
+                --msg-user-text: #0a0a0a;
+                --msg-bot-bg: #1a1a1a;
+                --msg-bot-text: #fafafa;
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* ══════════════════════════════════════
+           2. Screens
+           ══════════════════════════════════════ */
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .screen-chat.active { display: flex; }
+
+        /* ══════════════════════════════════════
+           3. Navigation (Landing)
+           ══════════════════════════════════════ */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0;
+            height: 2px; width: 0%;
+            background: linear-gradient(90deg, var(--text-muted), var(--text));
+            z-index: 200; pointer-events: none;
+        }
+        nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 100; transition: all 0.4s var(--ease);
+        }
+        nav.scrolled {
+            background: var(--nav-bg);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            max-width: 1200px; margin: 0 auto; padding: 24px 40px;
+        }
+        .logo {
+            font-size: 18px; font-weight: 600; letter-spacing: 4px;
+            text-transform: uppercase; color: var(--text); text-decoration: none;
+        }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a {
+            font-size: 13px; color: var(--text-muted); text-decoration: none;
+            letter-spacing: 0.2px; transition: color 0.25s ease; font-weight: 400;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .nav-signin {
+            padding: 9px 22px; border: 1.5px solid var(--border);
+            border-radius: 40px; background: transparent;
+            color: var(--text); font-size: 13px; font-weight: 500;
+            font-family: inherit; cursor: pointer; letter-spacing: 0.2px;
+            transition: all 0.25s var(--ease); text-decoration: none;
+        }
+        .nav-signin:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+        /* ══════════════════════════════════════
+           4. Hero
+           ══════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center;
+            padding: 120px 40px 60px;
+            position: relative; overflow: hidden;
+        }
+        .hero-orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); pointer-events: none; will-change: transform;
+        }
+        .hero-orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--glow-1) 0%, transparent 70%);
+            top: 10%; left: 15%;
+            animation: orbFloat1 18s ease-in-out infinite alternate;
+        }
+        .hero-orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, var(--glow-2) 0%, transparent 70%);
+            bottom: 15%; right: 10%;
+            animation: orbFloat2 22s ease-in-out infinite alternate;
+        }
+        @keyframes orbFloat1 {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, -40px) scale(1.1); }
+            66% { transform: translate(-30px, 50px) scale(0.95); }
+            100% { transform: translate(40px, 20px) scale(1.05); }
+        }
+        @keyframes orbFloat2 {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, 30px) scale(1.08); }
+            66% { transform: translate(40px, -60px) scale(0.92); }
+            100% { transform: translate(-20px, -30px) scale(1.03); }
+        }
+        .hero-content { max-width: 640px; position: relative; z-index: 1; }
+        .hero h1 {
+            font-size: clamp(46px, 7.5vw, 78px);
+            font-weight: 200; line-height: 1.08;
+            letter-spacing: -2.5px; margin-bottom: 24px;
+        }
+        .hero h1 strong { font-weight: 600; }
+        .hero h1 .line { display: block; overflow: hidden; padding-bottom: 4px; }
+        .hero h1 .word {
+            display: inline-block; transform: translateY(110%);
+            animation: wordReveal 0.9s var(--ease) forwards;
+            animation-delay: calc(var(--i) * 0.09s + 0.15s);
+        }
+        @keyframes wordReveal { to { transform: translateY(0); } }
+        .hero-sub {
+            font-size: clamp(16px, 2vw, 19px);
+            color: var(--text-secondary); line-height: 1.7;
+            font-weight: 300; max-width: 440px; margin: 0 auto 40px;
+        }
+        .morph-word {
+            display: inline-block; font-weight: 500; color: var(--text);
+            transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+            min-width: 60px;
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-anim { opacity: 0; animation: fadeUp 0.85s var(--ease) forwards; }
+
+        /* CTA Button */
+        .cta-btn {
+            display: inline-flex; align-items: center; gap: 12px;
+            padding: 18px 48px; border: none; border-radius: 60px;
+            background: var(--accent); color: var(--bg);
+            font-size: 16px; font-weight: 500; font-family: inherit;
+            letter-spacing: 0.5px; cursor: pointer;
+            transition: all 0.35s var(--ease);
+            position: relative; overflow: hidden;
+        }
+        .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
+        .cta-btn:active { transform: translateY(0); }
+        .cta-btn svg { transition: transform 0.3s var(--ease); }
+        .cta-btn:hover svg { transform: translateX(4px); }
+
+        /* Scroll hint */
+        .scroll-hint {
+            position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            color: var(--text-muted); font-size: 10px;
+            letter-spacing: 2.5px; text-transform: uppercase; font-weight: 400;
+        }
+        .scroll-hint .line {
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, var(--text-muted), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(8px); }
+        }
+
+        /* ══════════════════════════════════════
+           5. Stats
+           ══════════════════════════════════════ */
+        .stats {
+            padding: 88px 40px; background: var(--bg-alt);
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .stats-inner {
+            display: flex; justify-content: center; gap: 80px;
+            max-width: 800px; margin: 0 auto;
+        }
+        .stat-item { text-align: center; }
+        .stat-num {
+            font-size: clamp(38px, 5vw, 56px); font-weight: 200;
+            letter-spacing: -2px; line-height: 1; margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-label {
+            font-size: 11px; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 2.5px; font-weight: 500;
+        }
+
+        /* ══════════════════════════════════════
+           6. Brand Marquee
+           ══════════════════════════════════════ */
+        .marquee-section { padding: 64px 0; overflow: hidden; }
+        .marquee-label {
+            text-align: center; font-size: 10px; text-transform: uppercase;
+            letter-spacing: 3px; color: var(--text-muted);
+            font-weight: 500; margin-bottom: 32px;
+        }
+        .marquee { display: flex; overflow: hidden; user-select: none; }
+        .marquee-track {
+            display: flex; align-items: center; gap: 40px;
+            animation: marqueeScroll 50s linear infinite;
+            flex-shrink: 0; padding-right: 40px;
+        }
+        .marquee-track span {
+            font-size: 14px; color: var(--text-muted); font-weight: 300;
+            white-space: nowrap; transition: color 0.3s ease;
+        }
+        .marquee-track .dot { font-size: 6px; opacity: 0.25; }
+        .marquee:hover .marquee-track { animation-play-state: paused; }
+        .marquee:hover .marquee-track span:not(.dot) { color: var(--text-secondary); }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ══════════════════════════════════════
+           7. How It Works
+           ══════════════════════════════════════ */
+        .hiw { padding: 140px 40px; max-width: 1000px; margin: 0 auto; }
+        .section-label {
+            font-size: 10px; text-transform: uppercase;
+            letter-spacing: 3px; color: var(--text-muted);
+            font-weight: 500; margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: clamp(30px, 4vw, 48px); font-weight: 200;
+            letter-spacing: -1.5px; line-height: 1.2; margin-bottom: 64px;
+        }
+        .hiw-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1px; background: var(--border-subtle);
+            border-radius: var(--radius-lg); overflow: hidden;
+        }
+        .hiw-step {
+            padding: 56px 32px; background: var(--bg); text-align: center;
+            transition: background 0.3s ease;
+        }
+        .hiw-step:hover { background: var(--bg-alt); }
+        .hiw-step .step-num {
+            font-size: 48px; font-weight: 200; color: var(--text-muted);
+            margin-bottom: 20px; font-variant-numeric: tabular-nums; opacity: 0.35;
+        }
+        .hiw-step h3 { font-size: 15px; font-weight: 500; margin-bottom: 12px; letter-spacing: -0.2px; }
+        .hiw-step p { font-size: 14px; color: var(--text-muted); line-height: 1.7; font-weight: 300; }
+
+        /* ══════════════════════════════════════
+           8. Subpages
+           ══════════════════════════════════════ */
+        .page-section {
+            display: none; max-width: 640px; margin: 0 auto;
+            padding: 120px 40px 100px;
+        }
+        .page-section.active { display: block; }
+        .page-section h1 { font-size: 32px; font-weight: 300; margin-bottom: 32px; letter-spacing: -0.8px; }
+        .page-section h2 { font-size: 16px; font-weight: 500; margin: 40px 0 12px; letter-spacing: -0.2px; }
+        .page-section p, .page-section li { font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 12px; font-weight: 300; }
+        .page-section ul { padding-left: 20px; }
+        .page-section a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+        .page-section a:hover { text-decoration: none; }
+        .partner-benefits {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 1px; margin: 40px 0;
+            background: var(--border-subtle); border-radius: var(--radius); overflow: hidden;
+        }
+        .benefit-card { padding: 28px 24px; background: var(--bg); }
+        .benefit-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+        .benefit-card p { font-size: 13px; margin: 0; font-weight: 300; line-height: 1.6; }
+        .contact-form { max-width: 420px; }
+        .form-group { margin-bottom: 24px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px 0; border: none;
+            border-bottom: 1px solid var(--border); font-size: 14px; font-family: inherit;
+            background: transparent; color: var(--text); transition: border-color 0.25s ease;
+            font-weight: 300; border-radius: 0;
+        }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-bottom-color: var(--text); }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-muted); }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+
+        /* ══════════════════════════════════════
+           9. Footer
+           ══════════════════════════════════════ */
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 48px 40px; max-width: 1200px; margin: 0 auto;
+        }
+        .footer-inner { display: flex; justify-content: space-between; align-items: center; }
+        .footer-links { display: flex; gap: 28px; }
+        .footer-links a { font-size: 12px; color: var(--text-muted); text-decoration: none; letter-spacing: 0.2px; transition: color 0.25s ease; font-weight: 400; }
+        .footer-links a:hover { color: var(--text-secondary); }
+        .footer-copy { font-size: 12px; color: var(--text-muted); font-weight: 300; }
+
+        /* ══════════════════════════════════════
+           10. Scroll Reveal
+           ══════════════════════════════════════ */
+        .reveal { opacity: 0; transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+        .reveal:not(.reveal-left):not(.reveal-right):not(.reveal-scale) { transform: translateY(36px); }
+        .reveal-left  { transform: translateX(-50px); }
+        .reveal-right { transform: translateX(50px); }
+        .reveal-scale { transform: scale(0.9); }
+        .reveal.revealed { opacity: 1; transform: none; }
+        .reveal-d1 { transition-delay: 0.1s; }
+        .reveal-d2 { transition-delay: 0.2s; }
+        .reveal-d3 { transition-delay: 0.3s; }
+
+        /* ══════════════════════════════════════
+           11. Auth Screen
+           ══════════════════════════════════════ */
+        .screen-auth {
+            min-height: 100vh; display: flex;
+            align-items: center; justify-content: center;
+            background: var(--bg); position: relative; overflow: hidden;
+        }
+        .screen-auth .hero-orb { position: absolute; }
+        .auth-card {
+            width: 100%; max-width: 380px; padding: 0 24px;
+            position: relative; z-index: 1;
+        }
+        .auth-logo {
+            text-align: center; margin-bottom: 40px;
+        }
+        .auth-logo-text {
+            font-size: 22px; font-weight: 600; letter-spacing: 5px;
+            text-transform: uppercase; color: var(--text);
+        }
+        .auth-title {
+            font-size: 28px; font-weight: 200; letter-spacing: -0.8px;
+            text-align: center; margin-bottom: 8px;
+        }
+        .auth-subtitle {
+            font-size: 14px; color: var(--text-muted); text-align: center;
+            font-weight: 300; margin-bottom: 36px;
+        }
+        .auth-input {
+            width: 100%; padding: 14px 0; border: none;
+            border-bottom: 1.5px solid var(--border); font-size: 15px;
+            font-family: inherit; background: transparent; color: var(--text);
+            font-weight: 300; transition: border-color 0.3s ease; border-radius: 0;
+        }
+        .auth-input:focus { outline: none; border-bottom-color: var(--text); }
+        .auth-input::placeholder { color: var(--text-muted); }
+        .auth-field { margin-bottom: 24px; }
+        .auth-btn {
+            width: 100%; padding: 16px; border: none; border-radius: 60px;
+            background: var(--accent); color: var(--bg);
+            font-size: 15px; font-weight: 500; font-family: inherit;
+            cursor: pointer; transition: all 0.3s var(--ease);
+            margin-top: 12px; letter-spacing: 0.3px;
+        }
+        .auth-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+        .auth-toggle {
+            text-align: center; margin-top: 28px;
+            font-size: 13px; color: var(--text-muted); font-weight: 300;
+        }
+        .auth-toggle a {
+            color: var(--text); text-decoration: none; font-weight: 500;
+            cursor: pointer;
+        }
+        .auth-toggle a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .auth-error {
+            color: #e74c3c; font-size: 13px; text-align: center;
+            margin-top: 16px; font-weight: 400; min-height: 20px;
+        }
+        .auth-back {
+            position: absolute; top: 40px; left: 40px;
+            background: none; border: none; color: var(--text-muted);
+            cursor: pointer; font-size: 13px; font-family: inherit;
+            font-weight: 400; display: flex; align-items: center; gap: 6px;
+            transition: color 0.25s ease; z-index: 2;
+        }
+        .auth-back:hover { color: var(--text); }
+
+        /* ══════════════════════════════════════
+           12. Chat Screen
+           ══════════════════════════════════════ */
+        .screen-chat {
+            height: 100vh; height: 100dvh;
+            flex-direction: row; background: var(--chat-bg);
+        }
+
+        /* Sidebar */
+        .chat-sidebar {
+            width: var(--sidebar-w); min-width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            display: flex; flex-direction: column;
+            align-items: center; padding: 20px 0;
+            border-right: 1px solid rgba(255,255,255,0.06);
+            z-index: 10;
+        }
+        .chat-sidebar-logo {
+            font-size: 11px; font-weight: 600; letter-spacing: 3px;
+            color: var(--sidebar-text); text-transform: uppercase;
+            margin-bottom: 32px; opacity: 0.9;
+        }
+        .chat-sidebar-nav {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 8px; flex: 1;
+        }
+        .sidebar-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--sidebar-muted); background: transparent;
+            border: none; cursor: pointer;
+            transition: all 0.25s var(--ease);
+        }
+        .sidebar-icon:hover { color: var(--sidebar-text); background: rgba(255,255,255,0.06); }
+        .sidebar-icon.active { color: var(--sidebar-text); background: rgba(255,255,255,0.1); }
+        .sidebar-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--sidebar-muted); font-size: 14px; font-weight: 500;
+            margin-top: auto; cursor: pointer;
+            transition: all 0.25s var(--ease);
+        }
+        .sidebar-avatar:hover { background: rgba(255,255,255,0.15); color: var(--sidebar-text); }
+
+        /* Main chat area */
+        .chat-main {
+            flex: 1; display: flex; flex-direction: column;
+            min-width: 0; position: relative;
+        }
+
+        /* Chat messages */
+        .chat-messages {
+            flex: 1; overflow-y: auto; padding: 40px;
+            display: flex; flex-direction: column;
+            scroll-behavior: smooth;
+        }
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        /* Welcome state (center content) */
+        .chat-welcome {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 40px;
+        }
+        .chat-welcome-title {
+            font-size: clamp(36px, 5vw, 56px); font-weight: 200;
+            letter-spacing: -2px; line-height: 1.1;
+            margin-bottom: 8px; color: var(--text);
+        }
+        .chat-welcome-sub {
+            font-size: clamp(20px, 3vw, 32px); font-weight: 300;
+            letter-spacing: 6px; text-transform: uppercase;
+            color: var(--text-muted); margin-bottom: 48px;
+        }
+        .chat-welcome-hint {
+            font-size: 14px; color: var(--text-muted); font-weight: 300;
+            max-width: 360px; line-height: 1.6;
+        }
+
+        /* Message bubbles */
+        .msg { display: flex; gap: 12px; margin-bottom: 20px; max-width: 100%; }
+        .msg-user { justify-content: flex-end; }
+        .msg-bot { justify-content: flex-start; }
+        .msg-bubble {
+            max-width: 600px; padding: 14px 18px;
+            border-radius: 18px; font-size: 14px;
+            line-height: 1.6; font-weight: 400;
+        }
+        .msg-user .msg-bubble {
+            background: var(--msg-user-bg); color: var(--msg-user-text);
+            border-bottom-right-radius: 4px;
+        }
+        .msg-bot .msg-bubble {
+            background: var(--msg-bot-bg); color: var(--msg-bot-text);
+            border-bottom-left-radius: 4px;
+        }
+        .msg-user .msg-image {
+            max-width: 200px; max-height: 260px;
+            border-radius: 14px; object-fit: cover;
+        }
+        .msg-loading {
+            display: flex; gap: 5px; padding: 18px 22px;
+        }
+        .msg-loading span {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--text-muted); opacity: 0.4;
+            animation: dotBounce 1.4s infinite ease-in-out;
+        }
+        .msg-loading span:nth-child(2) { animation-delay: 0.16s; }
+        .msg-loading span:nth-child(3) { animation-delay: 0.32s; }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.4; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* Results grid inside chat */
+        .msg-results {
+            max-width: 900px; width: 100%;
+        }
+        .msg-results-info {
+            font-size: 13px; color: var(--text-muted); font-weight: 300;
+            margin-bottom: 16px;
+        }
+        .msg-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .product-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius); overflow: hidden;
+            transition: all 0.35s var(--ease);
+            animation: cardIn 0.5s var(--ease) both;
+        }
+        .product-card:hover {
+            border-color: var(--border);
+            transform: translateY(-3px); box-shadow: var(--shadow-md);
+        }
+        .product-card a { text-decoration: none; color: inherit; }
+        .product-card img {
+            width: 100%; aspect-ratio: 3/4; object-fit: cover;
+            background: var(--accent-light); transition: transform 0.5s var(--ease);
+        }
+        .product-card:hover img { transform: scale(1.03); }
+        .card-body { padding: 12px 14px 16px; }
+        .card-store {
+            font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px;
+            color: var(--text-muted); font-weight: 500; margin-bottom: 4px;
+        }
+        .card-brand {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+            color: var(--text-secondary); font-weight: 500;
+        }
+        .card-name {
+            font-size: 12px; margin-top: 3px; color: var(--text-secondary);
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+            line-height: 1.5; font-weight: 300;
+        }
+        .card-price {
+            font-size: 13px; font-weight: 600; color: var(--text);
+            margin-top: 10px; letter-spacing: -0.2px;
+        }
+        .card-price .original {
+            font-size: 11px; color: var(--text-muted); text-decoration: line-through;
+            font-weight: 300; margin-left: 4px;
+        }
+        .card-action {
+            display: block; width: 100%; margin-top: 10px; padding: 8px;
+            background: transparent; color: var(--text);
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 11px; font-weight: 500; text-align: center;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.25s var(--ease);
+            letter-spacing: 0.3px; text-transform: uppercase;
+        }
+        .card-action:hover {
+            background: var(--accent); color: var(--bg); border-color: var(--accent);
+        }
+        .msg-show-more {
+            display: inline-block; margin-top: 12px;
+            padding: 8px 24px; border: 1px solid var(--border);
+            border-radius: 20px; background: transparent;
+            color: var(--text-muted); font-size: 12px; font-weight: 400;
+            font-family: inherit; cursor: pointer;
+            transition: all 0.25s var(--ease);
+        }
+        .msg-show-more:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+
+        /* Filters in chat */
+        .msg-filters {
+            display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+        }
+        .msg-filter-chip {
+            padding: 5px 12px; border-radius: 16px;
+            border: 1px solid var(--border); background: transparent;
+            color: var(--text-muted); font-size: 11px; font-weight: 400;
+            font-family: inherit; cursor: pointer; white-space: nowrap;
+            transition: all 0.2s var(--ease);
+        }
+        .msg-filter-chip:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+        .msg-filter-chip.active {
+            background: var(--accent); color: var(--bg); border-color: var(--accent);
+        }
+
+        /* Chat input bar */
+        .chat-input-wrap {
+            padding: 16px 40px 24px;
+            background: var(--chat-bg);
+        }
+        .chat-input-bar {
+            display: flex; align-items: flex-end; gap: 8px;
+            background: var(--chat-input-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 28px; padding: 6px 8px 6px 6px;
+            transition: all 0.3s var(--ease);
+        }
+        .chat-input-bar:focus-within {
+            border-color: var(--text-muted);
+            box-shadow: 0 0 0 4px rgba(0,0,0,0.03);
+        }
+        .chat-input-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: none; background: transparent;
+            color: var(--text-muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s var(--ease); flex-shrink: 0;
+        }
+        .chat-input-btn:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+        @media (prefers-color-scheme: dark) {
+            .chat-input-btn:hover { background: rgba(255,255,255,0.06); }
+            .chat-input-bar:focus-within { box-shadow: 0 0 0 4px rgba(255,255,255,0.03); }
+        }
+        .chat-input-text {
+            flex: 1; border: none; background: transparent;
+            font-size: 15px; font-family: inherit; font-weight: 400;
+            color: var(--text); padding: 10px 4px; outline: none;
+            min-width: 0; resize: none;
+            line-height: 1.4; max-height: 120px;
+        }
+        .chat-input-text::placeholder { color: var(--text-muted); font-weight: 300; }
+        .chat-send-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: none; background: var(--accent); color: var(--bg);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s var(--ease); flex-shrink: 0;
+        }
+        .chat-send-btn:hover { opacity: 0.85; transform: scale(1.05); }
+        .chat-send-btn:disabled { opacity: 0.2; cursor: not-allowed; transform: none; }
+
+        /* Preview strip in input */
+        .chat-preview {
+            display: none; align-items: center; gap: 8px;
+            padding: 8px 12px 4px;
+        }
+        .chat-preview.visible { display: flex; }
+        .chat-preview-img {
+            width: 48px; height: 48px; border-radius: 10px;
+            object-fit: cover; background: var(--accent-light);
+        }
+        .chat-preview-info { flex: 1; min-width: 0; }
+        .chat-preview-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-preview-size { font-size: 11px; color: var(--text-muted); }
+        .chat-preview-clear {
+            background: none; border: none; color: var(--text-muted);
+            cursor: pointer; padding: 4px; border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .chat-preview-clear:hover { color: var(--text); }
+
+        #chat-file-input { display: none; }
+
+        /* ══════════════════════════════════════
+           13. Responsive
+           ══════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .nav-inner { padding: 20px 24px; }
+            .hero { padding: 110px 24px 50px; min-height: 100svh; }
+            .hero h1 { letter-spacing: -1.5px; }
+            .hero-orb-1 { width: 300px; height: 300px; }
+            .hero-orb-2 { width: 250px; height: 250px; }
+            .stats { padding: 56px 24px; }
+            .stats-inner { gap: 40px; }
+            .marquee-section { padding: 48px 0; }
+            .hiw { padding: 80px 24px; }
+            .hiw-grid { grid-template-columns: 1fr; }
+            .section-title { margin-bottom: 40px; }
+            .page-section { padding: 100px 24px 80px; }
+            .partner-benefits { grid-template-columns: 1fr; }
+            .nav-links { gap: 20px; }
+            .nav-links a { font-size: 12px; }
+            footer { padding: 40px 24px; }
+            .footer-inner { flex-direction: column; gap: 16px; text-align: center; }
+            .footer-links { flex-wrap: wrap; justify-content: center; }
+            .scroll-hint { bottom: 20px; }
+            .auth-back { top: 24px; left: 24px; }
+            /* Chat mobile */
+            .chat-sidebar { width: 56px; min-width: 56px; padding: 14px 0; }
+            .chat-sidebar-logo { font-size: 9px; letter-spacing: 2px; margin-bottom: 20px; }
+            .sidebar-icon { width: 38px; height: 38px; }
+            .sidebar-avatar { width: 32px; height: 32px; }
+            .chat-messages { padding: 20px; }
+            .chat-input-wrap { padding: 12px 16px 16px; }
+            .chat-welcome-sub { letter-spacing: 3px; }
+            .msg-results-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        }
+        @media (max-width: 480px) {
+            .stats-inner { flex-direction: column; gap: 28px; }
+            .cta-btn { padding: 16px 36px; font-size: 15px; }
+            .card-body { padding: 8px 10px 12px; }
+            .card-name { font-size: 11px; }
+            .card-price { font-size: 12px; }
+            .card-action { font-size: 10px; padding: 6px; }
+            .msg-results-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════
+         SCREEN 1: Landing
+         ═══════════════════════════════════════════ -->
+    <div id="screen-landing" class="screen active">
+        <div class="scroll-progress" id="scroll-progress"></div>
+
+        <nav id="main-nav">
+            <div class="nav-inner">
+                <a href="#" class="logo" onclick="showPage('home')">sewn</a>
+                <div class="nav-links">
+                    <a href="#" onclick="showPage('how-it-works')">How It Works</a>
+                    <a href="#" onclick="showPage('contact')">Contact</a>
+                </div>
+            </div>
+        </nav>
+
+        <div id="page-home">
+            <section class="hero" id="hero">
+                <div class="hero-orb hero-orb-1"></div>
+                <div class="hero-orb hero-orb-2"></div>
+                <div class="hero-content">
+                    <h1>
+                        <span class="line">
+                            <span class="word" style="--i:0">See</span>
+                            <span class="word" style="--i:1">something</span>
+                        </span>
+                        <span class="line">
+                            <span class="word" style="--i:2"><strong>you</strong></span>
+                            <span class="word" style="--i:3"><strong>love?</strong></span>
+                        </span>
+                    </h1>
+                    <p class="hero-sub hero-anim" style="animation-delay:.5s">
+                        Upload a photo. We'll find similar
+                        <span class="morph-word" id="morph-word">items</span>
+                        from 300+ brands.
+                    </p>
+                    <div class="hero-anim" style="animation-delay:.7s">
+                        <button class="cta-btn" onclick="goToAuth()">
+                            Start now
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="scroll-hint hero-anim" style="animation-delay:1.4s">
+                    <span>scroll</span>
+                    <div class="line"></div>
+                </div>
+            </section>
+
+            <!-- Stats -->
+            <section class="stats">
+                <div class="stats-inner">
+                    <div class="stat-item reveal reveal-scale">
+                        <div class="stat-num" data-target="332" data-suffix="K+">0</div>
+                        <div class="stat-label">Products</div>
+                    </div>
+                    <div class="stat-item reveal reveal-scale reveal-d1">
+                        <div class="stat-num" data-target="300" data-suffix="+">0</div>
+                        <div class="stat-label">Brands</div>
+                    </div>
+                    <div class="stat-item reveal reveal-scale reveal-d2">
+                        <div class="stat-num" data-target="56" data-suffix="">0</div>
+                        <div class="stat-label">Categories</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Brand Marquee -->
+            <section class="marquee-section reveal">
+                <div class="marquee-label">Brands we search across</div>
+                <div class="marquee" id="marquee"></div>
+            </section>
+
+            <!-- How It Works -->
+            <section class="hiw" id="hiw">
+                <div class="section-label reveal reveal-left">How It Works</div>
+                <h2 class="section-title reveal">Upload any photo.<br>Get instant matches.</h2>
+                <div class="hiw-grid">
+                    <div class="hiw-step reveal reveal-d1">
+                        <div class="step-num">01</div>
+                        <h3>Upload a photo</h3>
+                        <p>Screenshot, save from social media, or snap a street style photo</p>
+                    </div>
+                    <div class="hiw-step reveal reveal-d2">
+                        <div class="step-num">02</div>
+                        <h3>We find matches</h3>
+                        <p>Visual search analyzes silhouette, color, and style to find similar items</p>
+                    </div>
+                    <div class="hiw-step reveal reveal-d3">
+                        <div class="step-num">03</div>
+                        <h3>Shop the look</h3>
+                        <p>Browse results from 300+ brands and buy directly from the store</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Subpages -->
+        <div class="page-section" id="page-how-it-works">
+            <h1>How It Works</h1>
+            <p>SEWN uses visual search to match any outfit photo to real products you can buy right now.</p>
+            <div class="hiw-grid" style="margin:48px 0;background:var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden">
+                <div class="hiw-step"><div class="step-num">01</div><h3>Upload a photo</h3><p>Screenshot, save from social media, or snap a street style photo</p></div>
+                <div class="hiw-step"><div class="step-num">02</div><h3>We find matches</h3><p>Visual search analyzes silhouette, color, and style to find similar items</p></div>
+                <div class="hiw-step"><div class="step-num">03</div><h3>Shop the look</h3><p>Browse results from 300+ brands and buy directly from the store</p></div>
+            </div>
+            <h2>For shoppers</h2>
+            <ul>
+                <li><strong>Find anything.</strong> See a jacket on the street? A bag in a movie? Upload the photo and find where to buy it.</li>
+                <li><strong>Discover new brands.</strong> Luxury, streetwear, contemporary, and emerging designers.</li>
+                <li><strong>Always in stock.</strong> Every result links to an active product page.</li>
+            </ul>
+            <h2>For brands &amp; retailers</h2>
+            <div class="partner-benefits">
+                <div class="benefit-card"><h3>High-intent traffic</h3><p>Users are actively looking to buy. Every click is a shopper who already likes what you sell.</p></div>
+                <div class="benefit-card"><h3>Visual discovery</h3><p>Products surface when they visually match — not by keywords or ads.</p></div>
+                <div class="benefit-card"><h3>Zero setup</h3><p>Online store? We include your catalog automatically. No integration needed.</p></div>
+                <div class="benefit-card"><h3>Performance-based</h3><p>Affiliate model. You only pay for qualified clicks that drive real sales.</p></div>
+            </div>
+            <p style="margin-top:40px;">Interested in partnering? <a href="#" onclick="showPage('contact')">Get in touch</a>.</p>
+        </div>
+
+        <div class="page-section" id="page-privacy">
+            <h1>Privacy Policy</h1>
+            <p><em>Last updated: March 2026</em></p>
+            <h2>What we collect</h2><p>When you use SEWN, we process the images you upload solely to perform visual searches. Uploaded images are processed in memory and are not stored permanently on our servers.</p>
+            <h2>Cookies and analytics</h2><p>We use basic analytics to understand how people use SEWN. We do not use third-party tracking cookies or sell your data.</p>
+            <h2>Third-party links</h2><p>Search results link to third-party retailer websites. When you click through, that store's privacy policy applies. We may earn a commission through affiliate partnerships at no additional cost to you.</p>
+            <h2>Data retention</h2><p>We do not retain uploaded images after your search session ends. Aggregate, anonymized usage statistics may be retained to improve our service.</p>
+            <h2>Your rights</h2><p>Contact us to ask what data we hold, request deletion, or opt out of analytics at <a href="mailto:privacy@sewn.shop">privacy@sewn.shop</a>.</p>
+            <h2>Changes</h2><p>We may update this policy. Changes will be posted on this page with an updated date.</p>
+        </div>
+
+        <div class="page-section" id="page-terms">
+            <h1>Terms of Service</h1>
+            <p><em>Last updated: March 2026</em></p>
+            <h2>Service description</h2><p>SEWN is a visual search engine that helps users find fashion products by uploading photos. We aggregate product listings from third-party retailers and display them in our search results.</p>
+            <h2>Use of service</h2><p>You may use SEWN for personal, non-commercial purposes. You agree not to upload illegal, harmful, or infringing content. We reserve the right to limit or terminate access for misuse.</p>
+            <h2>Product listings</h2><p>Product information comes from third-party retailers. We make reasonable efforts to keep information current but cannot guarantee accuracy. Always verify on the retailer's website before purchasing.</p>
+            <h2>Affiliate relationships</h2><p>SEWN may earn commissions when you click through and make a purchase. This does not affect your price. See our <a href="#" onclick="showPage('affiliate')">Affiliate Disclosure</a>.</p>
+            <h2>Intellectual property</h2><p>Product images and descriptions belong to their respective brands and retailers. SEWN's technology, design, and original content are our intellectual property.</p>
+            <h2>Limitation of liability</h2><p>SEWN is provided "as is." We are not responsible for the accuracy of third-party listings, transaction disputes, or damages arising from use of our service.</p>
+            <h2>Governing law</h2><p>These terms are governed by applicable law. Disputes will be resolved through good-faith negotiation.</p>
+        </div>
+
+        <div class="page-section" id="page-affiliate">
+            <h1>Affiliate Disclosure</h1>
+            <p><em>Last updated: March 2026</em></p>
+            <p>SEWN participates in affiliate programs with various fashion retailers. When you click a product link and make a purchase, we may earn a small commission at no additional cost to you.</p>
+            <h2>How it works</h2><p>Results are ranked by visual similarity — not by commission rates. We never prioritize products because they pay more. Our goal is to show you the most relevant matches.</p>
+            <h2>Transparency</h2><p>All product links may contain affiliate tracking. Our revenue comes from these commissions, which allows us to keep the service free.</p>
+            <h2>Questions?</h2><p>If you have questions about our affiliate relationships, <a href="#" onclick="showPage('contact')">contact us</a>.</p>
+        </div>
+
+        <div class="page-section" id="page-contact">
+            <h1>Contact</h1>
+            <p>Question, partnership inquiry, or feedback — we'd love to hear from you.</p>
+            <div class="contact-form" style="margin-top:40px;">
+                <div class="form-group"><label>Name</label><input type="text" id="contact-name" placeholder="Your name"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="contact-email" placeholder="you@example.com"></div>
+                <div class="form-group"><label>Subject</label><input type="text" id="contact-subject" placeholder="Partnership, feedback, etc."></div>
+                <div class="form-group"><label>Message</label><textarea id="contact-message" placeholder="Tell us more..."></textarea></div>
+                <button class="btn auth-btn" onclick="submitContact()" style="max-width:200px">Send Message</button>
+                <p id="contact-success" style="display:none;color:var(--text-secondary);margin-top:20px;font-size:13px;">Thank you. We'll get back to you soon.</p>
+            </div>
+            <div style="margin-top:56px;">
+                <h2>Other ways to reach us</h2>
+                <p>General: <a href="mailto:hello@sewn.shop">hello@sewn.shop</a></p>
+                <p>Partnerships: <a href="mailto:partners@sewn.shop">partners@sewn.shop</a></p>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-inner">
+                <div class="footer-links">
+                    <a href="#" onclick="showPage('how-it-works')">How It Works</a>
+                    <a href="#" onclick="showPage('privacy')">Privacy</a>
+                    <a href="#" onclick="showPage('terms')">Terms</a>
+                    <a href="#" onclick="showPage('affiliate')">Affiliate Disclosure</a>
+                    <a href="#" onclick="showPage('contact')">Contact</a>
+                </div>
+                <div class="footer-copy">&copy; 2026 SEWN</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SCREEN 2: Auth
+         ═══════════════════════════════════════════ -->
+    <div id="screen-auth" class="screen screen-auth">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+
+        <button class="auth-back" onclick="goToLanding()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            Back
+        </button>
+
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="auth-logo-text">sewn</div>
+            </div>
+            <h2 class="auth-title" id="auth-title">Welcome back</h2>
+            <p class="auth-subtitle" id="auth-subtitle">Sign in to continue</p>
+
+            <form id="auth-form" onsubmit="return handleAuth(event)">
+                <div class="auth-field" id="auth-name-field" style="display:none">
+                    <input class="auth-input" type="text" id="auth-name" placeholder="Name" autocomplete="name">
+                </div>
+                <div class="auth-field">
+                    <input class="auth-input" type="email" id="auth-email" placeholder="Email" autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <input class="auth-input" type="password" id="auth-password" placeholder="Password" autocomplete="current-password">
+                </div>
+                <button class="auth-btn" type="submit" id="auth-btn">Sign in</button>
+                <div class="auth-error" id="auth-error"></div>
+            </form>
+
+            <div class="auth-toggle">
+                <span id="auth-mode-login">Don't have an account? <a onclick="toggleAuthMode()">Sign up</a></span>
+                <span id="auth-mode-register" style="display:none">Already have an account? <a onclick="toggleAuthMode()">Sign in</a></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SCREEN 3: Chat
+         ═══════════════════════════════════════════ -->
+    <div id="screen-chat" class="screen screen-chat">
+        <!-- Sidebar -->
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-logo">sewn</div>
+            <div class="chat-sidebar-nav">
+                <button class="sidebar-icon active" title="Search" id="sidebar-search">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </button>
+                <button class="sidebar-icon" title="Favorites" id="sidebar-favorites">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </button>
+                <button class="sidebar-icon" title="History" id="sidebar-history">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </button>
+            </div>
+            <div class="sidebar-avatar" id="sidebar-avatar" onclick="handleLogout()" title="Sign out">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="chat-main">
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-welcome" id="chat-welcome">
+                    <div class="chat-welcome-title">AI Visual Search</div>
+                    <div class="chat-welcome-sub">Fashion Search</div>
+                    <p class="chat-welcome-hint">Upload a photo or describe what you're looking for</p>
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="chat-input-wrap">
+                <div class="chat-preview" id="chat-preview">
+                    <img class="chat-preview-img" id="chat-preview-img" src="" alt="">
+                    <div class="chat-preview-info">
+                        <div class="chat-preview-name" id="chat-preview-name"></div>
+                        <div class="chat-preview-size" id="chat-preview-size"></div>
+                    </div>
+                    <button class="chat-preview-clear" onclick="clearChatFile()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+                <div class="chat-input-bar">
+                    <button class="chat-input-btn" onclick="document.getElementById('chat-file-input').click()" title="Upload photo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </button>
+                    <textarea class="chat-input-text" id="chat-input" placeholder="What are you looking for today?" rows="1"></textarea>
+                    <button class="chat-send-btn" id="chat-send" onclick="sendMessage()" title="Search">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </button>
+                </div>
+                <input type="file" id="chat-file-input" accept=".jpg,.jpeg,.png,.webp">
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         Scripts
+         ═══════════════════════════════════════════ -->
+    <script>
+        /* ── Screen Management ── */
+        function switchScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id === 'screen-landing') document.body.style.overflow = '';
+            else document.body.style.overflow = id === 'screen-chat' ? 'hidden' : '';
+        }
+
+        function goToAuth() {
+            const user = localStorage.getItem('sewn_user');
+            if (user) { switchScreen('screen-chat'); return; }
+            switchScreen('screen-auth');
+        }
+
+        function goToLanding() { switchScreen('screen-landing'); }
+
+        /* Auto-login check */
+        (function() {
+            const user = localStorage.getItem('sewn_user');
+            // Stay on landing by default, user clicks CTA to proceed
+        })();
+
+        /* ── Auth ── */
+        let isRegisterMode = false;
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('auth-name-field').style.display = isRegisterMode ? '' : 'none';
+            document.getElementById('auth-title').textContent = isRegisterMode ? 'Create account' : 'Welcome back';
+            document.getElementById('auth-subtitle').textContent = isRegisterMode ? 'Sign up to get started' : 'Sign in to continue';
+            document.getElementById('auth-btn').textContent = isRegisterMode ? 'Sign up' : 'Sign in';
+            document.getElementById('auth-mode-login').style.display = isRegisterMode ? 'none' : '';
+            document.getElementById('auth-mode-register').style.display = isRegisterMode ? '' : 'none';
+            document.getElementById('auth-error').textContent = '';
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+
+            if (!email || !password) { errEl.textContent = 'Please fill in all fields'; return false; }
+            if (!email.includes('@')) { errEl.textContent = 'Please enter a valid email'; return false; }
+            if (password.length < 4) { errEl.textContent = 'Password too short'; return false; }
+
+            if (isRegisterMode) {
+                const name = document.getElementById('auth-name').value.trim();
+                if (!name) { errEl.textContent = 'Please enter your name'; return false; }
+                const users = JSON.parse(localStorage.getItem('sewn_users') || '{}');
+                if (users[email]) { errEl.textContent = 'Email already registered'; return false; }
+                users[email] = { name, password };
+                localStorage.setItem('sewn_users', JSON.stringify(users));
+                localStorage.setItem('sewn_user', JSON.stringify({ email, name }));
+            } else {
+                const users = JSON.parse(localStorage.getItem('sewn_users') || '{}');
+                const user = users[email];
+                if (!user || user.password !== password) { errEl.textContent = 'Invalid email or password'; return false; }
+                localStorage.setItem('sewn_user', JSON.stringify({ email, name: user.name }));
+            }
+
+            initChatUser();
+            switchScreen('screen-chat');
+            return false;
+        }
+
+        function initChatUser() {
+            const user = JSON.parse(localStorage.getItem('sewn_user') || '{}');
+            const avatar = document.getElementById('sidebar-avatar');
+            if (user.name) {
+                avatar.textContent = user.name.charAt(0).toUpperCase();
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('sewn_user');
+            switchScreen('screen-landing');
+        }
+
+        /* ── Landing: Scroll Progress ── */
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement;
+            const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+            progressBar.style.width = pct + '%';
+        }, { passive: true });
+
+        /* ── Scroll Reveal ── */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('revealed');
+                    if (e.target.querySelector('.stat-num[data-target]')) {
+                        e.target.querySelectorAll('.stat-num[data-target]').forEach(animateCounter);
+                    }
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -30px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        function animateCounter(el) {
+            if (el.dataset.animated) return;
+            el.dataset.animated = '1';
+            const target = parseInt(el.dataset.target);
+            const suffix = el.dataset.suffix || '';
+            const duration = 1400;
+            const start = performance.now();
+            function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.floor(eased * target) + suffix;
+                if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        /* ── Nav blur ── */
+        const mainNav = document.getElementById('main-nav');
+        window.addEventListener('scroll', () => {
+            mainNav.classList.toggle('scrolled', window.scrollY > 60);
+        }, { passive: true });
+
+        /* ── Brand Marquee ── */
+        const brands = [
+            'Rick Owens','Balenciaga','Prada','AMIRI','Fear of God',
+            'Maison Margiela','Comme des Garçons','Thom Browne','Sacai',
+            'Lemaire','Stüssy','Palace','Nike','Adidas','New Balance',
+            'BAPE','Kith','AMI Paris','Isabel Marant','Coperni',
+            'Nanushka','Totême','Everlane','Acne Studios','JW Anderson',
+            'Brain Dead','A Cold Wall','Corteiz','Daily Paper'
+        ];
+        (function buildMarquee() {
+            const html = brands.map(b => '<span>' + b + '</span>').join('<span class="dot">&bull;</span>');
+            const container = document.getElementById('marquee');
+            for (let i = 0; i < 3; i++) {
+                const track = document.createElement('div');
+                track.className = 'marquee-track';
+                track.innerHTML = html;
+                container.appendChild(track);
+            }
+        })();
+
+        /* ── Morphing Word ── */
+        const morphWords = ['items', 'jackets', 'sneakers', 'bags', 'hoodies', 'dresses', 'shoes'];
+        let morphIdx = 0;
+        const morphEl = document.getElementById('morph-word');
+        setInterval(() => {
+            morphEl.style.opacity = '0';
+            morphEl.style.transform = 'translateY(-8px)';
+            setTimeout(() => {
+                morphIdx = (morphIdx + 1) % morphWords.length;
+                morphEl.textContent = morphWords[morphIdx];
+                morphEl.style.transform = 'translateY(8px)';
+                requestAnimationFrame(() => {
+                    morphEl.style.opacity = '1';
+                    morphEl.style.transform = 'translateY(0)';
+                });
+            }, 300);
+        }, 2600);
+
+        /* ── Subpage Navigation ── */
+        function showPage(page) {
+            event && event.preventDefault();
+            document.getElementById('page-home').style.display = page === 'home' ? '' : 'none';
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            if (page !== 'home') {
+                const el = document.getElementById('page-' + page);
+                if (el) el.classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitContact() {
+            if (!document.getElementById('contact-name').value || !document.getElementById('contact-email').value) { alert('Please fill in your name and email.'); return; }
+            document.getElementById('contact-success').style.display = 'block';
+        }
+
+        /* ── Chat: File handling ── */
+        let chatFile = null;
+        const chatFileInput = document.getElementById('chat-file-input');
+        const chatInput = document.getElementById('chat-input');
+
+        chatFileInput.addEventListener('change', e => {
+            if (e.target.files.length) handleChatFile(e.target.files[0]);
+        });
+
+        function handleChatFile(file) {
+            const valid = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!valid.includes(file.type)) return;
+            if (file.size > 10 * 1024 * 1024) return;
+            chatFile = file;
+            document.getElementById('chat-preview-img').src = URL.createObjectURL(file);
+            document.getElementById('chat-preview-name').textContent = file.name;
+            document.getElementById('chat-preview-size').textContent = (file.size / 1024).toFixed(0) + ' KB';
+            document.getElementById('chat-preview').classList.add('visible');
+        }
+
+        function clearChatFile() {
+            chatFile = null;
+            chatFileInput.value = '';
+            document.getElementById('chat-preview').classList.remove('visible');
+        }
+
+        /* Drag & drop on chat area */
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.addEventListener('dragover', e => { e.preventDefault(); });
+        chatMessages.addEventListener('drop', e => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) handleChatFile(e.dataTransfer.files[0]);
+        });
+
+        /* Paste image */
+        document.addEventListener('paste', e => {
+            if (!document.getElementById('screen-chat').classList.contains('active')) return;
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const blob = item.getAsFile();
+                    if (blob) handleChatFile(new File([blob], 'pasted.' + (item.type.split('/')[1] || 'png'), { type: item.type }));
+                    return;
+                }
+            }
+        });
+
+        /* Auto-resize textarea */
+        chatInput.addEventListener('input', () => {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+        });
+
+        /* Enter to send */
+        chatInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        /* ── Chat: Send message & search ── */
+        let isSearching = false;
+
+        async function sendMessage() {
+            if (isSearching) return;
+            const text = chatInput.value.trim();
+            const hasImage = !!chatFile;
+            const hasText = text.length > 0;
+            if (!hasImage && !hasText) return;
+
+            // Hide welcome
+            const welcome = document.getElementById('chat-welcome');
+            if (welcome) welcome.style.display = 'none';
+
+            // Add user message
+            const msgArea = document.getElementById('chat-messages');
+
+            if (hasImage) {
+                const imgUrl = URL.createObjectURL(chatFile);
+                const userMsg = document.createElement('div');
+                userMsg.className = 'msg msg-user';
+                userMsg.innerHTML = '<img class="msg-image" src="' + imgUrl + '" alt="uploaded">';
+                if (hasText) {
+                    userMsg.innerHTML += '<div class="msg-bubble">' + escapeHtml(text) + '</div>';
+                }
+                msgArea.appendChild(userMsg);
+            } else {
+                const userMsg = document.createElement('div');
+                userMsg.className = 'msg msg-user';
+                userMsg.innerHTML = '<div class="msg-bubble">' + escapeHtml(text) + '</div>';
+                msgArea.appendChild(userMsg);
+            }
+
+            // Loading
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'msg msg-bot';
+            loadingMsg.innerHTML = '<div class="msg-bubble msg-loading"><span></span><span></span><span></span></div>';
+            msgArea.appendChild(loadingMsg);
+            scrollChat();
+
+            // Capture file before clearing
+            const searchFile = chatFile;
+            const searchText = text;
+
+            // Clear input
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            clearChatFile();
+
+            isSearching = true;
+            document.getElementById('chat-send').disabled = true;
+
+            try {
+                let resp;
+                if (searchFile) {
+                    const formData = new FormData();
+                    formData.append('file', searchFile);
+                    const url = new URL('/api/search', location.origin);
+                    url.searchParams.set('top_k', '60');
+                    resp = await fetch(url, { method: 'POST', body: formData });
+                } else {
+                    const url = new URL('/search/text', location.origin);
+                    url.searchParams.set('query', searchText);
+                    url.searchParams.set('top_k', '60');
+                    resp = await fetch(url, { method: 'POST' });
+                }
+
+                loadingMsg.remove();
+
+                if (!resp.ok) {
+                    const err = await resp.json().catch(() => ({ detail: 'Search failed' }));
+                    throw new Error(err.detail || 'Something went wrong.');
+                }
+
+                const data = await resp.json();
+                const results = (data.results || []).filter(r => r.url && r.url !== '' && r.url !== 'nan');
+
+                if (results.length === 0) {
+                    addBotMessage('No results found. Try a different photo or description.');
+                } else {
+                    addResultsMessage(results);
+                }
+            } catch (err) {
+                loadingMsg.remove();
+                addBotMessage('Error: ' + err.message);
+            } finally {
+                isSearching = false;
+                document.getElementById('chat-send').disabled = false;
+                scrollChat();
+            }
+        }
+
+        function addBotMessage(text) {
+            const msgArea = document.getElementById('chat-messages');
+            const msg = document.createElement('div');
+            msg.className = 'msg msg-bot';
+            msg.innerHTML = '<div class="msg-bubble">' + escapeHtml(text) + '</div>';
+            msgArea.appendChild(msg);
+            scrollChat();
+        }
+
+        function addResultsMessage(results) {
+            const msgArea = document.getElementById('chat-messages');
+            const msg = document.createElement('div');
+            msg.className = 'msg msg-bot msg-results';
+
+            const PAGE = 12;
+            let shown = 0;
+            let activeFilters = {};
+            let filteredResults = results;
+
+            // Build filters
+            const filterDefs = [
+                { key: 'cut', label: 'Cut' },
+                { key: 'style', label: 'Style' },
+                { key: 'pattern', label: 'Pattern' },
+                { key: 'material_look', label: 'Material' },
+            ];
+            const filterDisplay = { wide_leg: 'wide leg', a_line: 'a-line', logo_print: 'logo', tie_dye: 'tie-dye', animal_print: 'animal', polka_dot: 'polka dot', avant_garde: 'avant-garde' };
+
+            function buildFilterHTML() {
+                const counts = {};
+                filterDefs.forEach(f => { counts[f.key] = {}; });
+                results.forEach(r => {
+                    filterDefs.forEach(f => {
+                        const v = r[f.key];
+                        if (v && v !== '' && v !== 'n/a' && v !== 'regular' && v !== 'solid') {
+                            counts[f.key][v] = (counts[f.key][v] || 0) + 1;
+                        }
+                    });
+                });
+                let html = '';
+                filterDefs.forEach(f => {
+                    const sorted = Object.entries(counts[f.key]).filter(([_, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6);
+                    if (sorted.length < 2) return;
+                    sorted.forEach(([val]) => {
+                        const label = filterDisplay[val] || val.replace(/_/g, ' ');
+                        html += '<button class="msg-filter-chip" data-key="' + f.key + '" data-val="' + val + '">' + label + '</button>';
+                    });
+                });
+                return html;
+            }
+
+            function renderResults() {
+                const infoEl = msg.querySelector('.msg-results-info');
+                const gridEl = msg.querySelector('.msg-results-grid');
+                const moreBtn = msg.querySelector('.msg-show-more');
+
+                // Apply filters
+                const keys = Object.keys(activeFilters);
+                filteredResults = keys.length === 0 ? results : results.filter(r => keys.every(k => r[k] === activeFilters[k]));
+
+                infoEl.textContent = filteredResults.length + ' items found';
+                gridEl.innerHTML = '';
+                shown = 0;
+
+                const slice = filteredResults.slice(0, PAGE);
+                shown = slice.length;
+                slice.forEach((r, i) => {
+                    const card = document.createElement('div');
+                    card.innerHTML = buildCard(r);
+                    const el = card.firstElementChild;
+                    el.style.animationDelay = (i * 0.05) + 's';
+                    gridEl.appendChild(el);
+                });
+                moreBtn.style.display = shown < filteredResults.length ? '' : 'none';
+            }
+
+            function showMore() {
+                const gridEl = msg.querySelector('.msg-results-grid');
+                const moreBtn = msg.querySelector('.msg-show-more');
+                const slice = filteredResults.slice(shown, shown + PAGE);
+                slice.forEach((r, i) => {
+                    const card = document.createElement('div');
+                    card.innerHTML = buildCard(r);
+                    const el = card.firstElementChild;
+                    el.style.animationDelay = (i * 0.05) + 's';
+                    gridEl.appendChild(el);
+                });
+                shown += slice.length;
+                moreBtn.style.display = shown < filteredResults.length ? '' : 'none';
+            }
+
+            const filtersHTML = buildFilterHTML();
+            msg.innerHTML = '<div class="msg-results-info"></div>' +
+                (filtersHTML ? '<div class="msg-filters">' + filtersHTML + '</div>' : '') +
+                '<div class="msg-results-grid"></div>' +
+                '<button class="msg-show-more" style="display:none">Show more</button>';
+
+            // Filter click handlers
+            msg.querySelectorAll('.msg-filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const key = chip.dataset.key;
+                    const val = chip.dataset.val;
+                    if (activeFilters[key] === val) {
+                        delete activeFilters[key];
+                        chip.classList.remove('active');
+                    } else {
+                        msg.querySelectorAll('.msg-filter-chip[data-key="' + key + '"]').forEach(c => c.classList.remove('active'));
+                        activeFilters[key] = val;
+                        chip.classList.add('active');
+                    }
+                    renderResults();
+                });
+            });
+
+            msg.querySelector('.msg-show-more').addEventListener('click', showMore);
+
+            msgArea.appendChild(msg);
+            renderResults();
+            scrollChat();
+        }
+
+        function buildCard(r) {
+            const imgSrc = r.image_local ? r.image_url : '/api/proxy-image?url=' + encodeURIComponent(r.image_url);
+            const price = r.price && r.price !== 'nan' && r.price > 0 ? '$' + parseFloat(r.price).toFixed(0) : '';
+            const origPrice = r.original_price && r.original_price > 0 && r.original_price > r.price ? '<span class="original">$' + parseFloat(r.original_price).toFixed(0) + '</span>' : '';
+            const url = r.url || '#';
+            const brand = r.brand && r.brand !== 'nan' ? r.brand : '';
+            const name = r.name && r.name !== 'nan' ? r.name : 'Product';
+            const source = r.source && r.source !== 'nan' ? r.source : '';
+            const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+            const noImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 267'%3E%3Crect fill='%23" + (isDark ? '1a1a1a' : 'f5f5f5') + "' width='200' height='267'/%3E%3C/svg%3E";
+            return '<div class="product-card"><a href="' + url + '" target="_blank" rel="noopener noreferrer"><img src="' + imgSrc + '" alt="' + escapeHtml(name) + '" loading="lazy" onerror="this.src=\'' + noImg + '\'"></a><div class="card-body">' + (source ? '<div class="card-store">' + escapeHtml(source) + '</div>' : '') + '<div class="card-brand">' + escapeHtml(brand) + '</div><div class="card-name">' + escapeHtml(name) + '</div>' + (price ? '<div class="card-price">' + price + origPrice + '</div>' : '') + '<a class="card-action" href="' + url + '" target="_blank" rel="noopener noreferrer">View</a></div></div>';
+        }
+
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function scrollChat() {
+            const el = document.getElementById('chat-messages');
+            requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+        }
+    </script>
+</body>
+</html>

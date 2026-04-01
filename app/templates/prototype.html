@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Search — Visual Similarity</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0b;
+            color: #e4e4e7;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        header { text-align: center; padding: 40px 0 20px; }
+        header h1 {
+            font-size: 28px; font-weight: 600;
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        header p { color: #71717a; margin-top: 8px; font-size: 14px; }
+
+        /* Upload */
+        .upload-zone {
+            border: 2px dashed #3f3f46; border-radius: 16px;
+            padding: 60px 40px; text-align: center; cursor: pointer;
+            transition: all 0.2s; margin: 20px 0; position: relative;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #818cf8; background: rgba(129,140,248,0.05);
+        }
+        .upload-zone.has-image { padding: 20px; border-style: solid; border-color: #27272a; }
+        .upload-icon { font-size: 48px; margin-bottom: 16px; }
+        .upload-text { font-size: 16px; color: #a1a1aa; }
+        .upload-text span { color: #818cf8; text-decoration: underline; }
+        .upload-hint { font-size: 12px; color: #52525b; margin-top: 8px; }
+        #file-input { display: none; }
+
+        .preview-container { display: flex; align-items: center; gap: 20px; }
+        .preview-img {
+            width: 120px; height: 120px; object-fit: contain;
+            border-radius: 8px; background: #18181b;
+        }
+        .preview-info { flex: 1; text-align: left; }
+        .preview-name { font-size: 14px; font-weight: 500; }
+        .preview-size { font-size: 12px; color: #71717a; }
+
+        .btn {
+            border: none; padding: 10px 24px; border-radius: 10px;
+            font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed, #6366f1); color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-outline {
+            background: none; border: 1px solid #3f3f46; color: #a1a1aa;
+            padding: 8px 16px; border-radius: 8px; font-size: 13px;
+        }
+        .btn-outline:hover { border-color: #818cf8; color: #e4e4e7; }
+        .btn-load-more {
+            background: #18181b; border: 1px solid #3f3f46; color: #a1a1aa;
+            padding: 12px 40px; border-radius: 10px; font-size: 14px;
+            cursor: pointer; transition: all 0.2s; display: none;
+            margin: 24px auto; width: fit-content;
+        }
+        .btn-load-more:hover { border-color: #818cf8; color: #e4e4e7; }
+
+        /* Filters panel */
+        .filters-panel {
+            display: none; margin: 16px 0; padding: 16px 20px;
+            background: #18181b; border-radius: 12px; border: 1px solid #27272a;
+        }
+        .filters-panel.visible { display: block; }
+        .filters-row {
+            display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;
+        }
+        .filter-group { display: flex; flex-direction: column; gap: 4px; }
+        .filter-group label { font-size: 11px; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .filter-group input, .filter-group select {
+            background: #27272a; border: 1px solid #3f3f46; color: #e4e4e7;
+            padding: 8px 12px; border-radius: 8px; font-size: 13px; width: 140px;
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none; border-color: #818cf8;
+        }
+        .filter-group input::placeholder { color: #52525b; }
+
+        /* Category chips */
+        .category-chips {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+        }
+        .chip {
+            background: #27272a; border: 1px solid #3f3f46; color: #a1a1aa;
+            padding: 5px 14px; border-radius: 20px; font-size: 12px;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .chip:hover { border-color: #818cf8; color: #e4e4e7; }
+        .chip.active { background: rgba(129,140,248,0.15); border-color: #818cf8; color: #818cf8; }
+
+        /* Pipeline */
+        .pipeline-status {
+            display: none; margin: 20px 0; padding: 20px;
+            background: #18181b; border-radius: 12px; border: 1px solid #27272a;
+        }
+        .pipeline-status.visible { display: block; }
+        .pipeline-step {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 0; font-size: 14px; color: #52525b; transition: color 0.3s;
+        }
+        .pipeline-step.active { color: #818cf8; }
+        .pipeline-step.done { color: #4ade80; }
+        .step-icon {
+            width: 24px; height: 24px; display: flex;
+            align-items: center; justify-content: center; font-size: 14px;
+        }
+        .pipeline-step.active .step-icon { animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+        .step-time { margin-left: auto; font-size: 12px; color: #52525b; font-variant-numeric: tabular-nums; }
+
+        /* Query Info */
+        .query-info {
+            display: none; margin-top: 12px; padding-top: 12px;
+            border-top: 1px solid #27272a;
+        }
+        .query-info.visible { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+        .qi-item { font-size: 12px; color: #71717a; display: flex; align-items: center; gap: 6px; }
+        .qi-label { color: #52525b; }
+        .qi-badge {
+            background: rgba(129,140,248,0.15); color: #818cf8;
+            padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 500;
+        }
+        .color-dots { display: flex; gap: 3px; }
+        .color-dot {
+            width: 16px; height: 16px; border-radius: 50%;
+            border: 1px solid #3f3f46;
+        }
+        .pipeline-total {
+            margin-top: 12px; padding-top: 12px; border-top: 1px solid #27272a;
+            font-size: 13px; color: #71717a; display: none; gap: 20px;
+        }
+        .pipeline-total.visible { display: flex; }
+
+        /* Results */
+        .results-header {
+            display: none; justify-content: space-between; align-items: center;
+            margin: 24px 0 12px;
+        }
+        .results-header.visible { display: flex; }
+        .results-header h2 { font-size: 18px; font-weight: 500; }
+        .results-count { font-size: 13px; color: #71717a; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px; margin-bottom: 16px;
+        }
+        .result-card {
+            background: #18181b; border: 1px solid #27272a; border-radius: 12px;
+            overflow: hidden; transition: border-color 0.2s, transform 0.2s;
+        }
+        .result-card:hover { border-color: #3f3f46; transform: translateY(-2px); }
+        .result-card img {
+            width: 100%; aspect-ratio: 3/4; object-fit: cover; background: #27272a;
+        }
+        .card-body { padding: 12px; }
+        .card-brand {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #818cf8; font-weight: 600;
+        }
+        .card-name {
+            font-size: 13px; margin-top: 4px; color: #d4d4d8;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .card-meta {
+            display: flex; justify-content: space-between; align-items: center; margin-top: 8px;
+        }
+        .card-price { font-size: 14px; font-weight: 600; color: #e4e4e7; }
+        .card-score-badge {
+            font-size: 11px; background: #27272a; padding: 2px 8px;
+            border-radius: 10px; color: #a1a1aa;
+        }
+        .card-category { font-size: 11px; color: #71717a; margin-top: 4px; }
+        .card-colors { display: flex; gap: 2px; margin-top: 6px; }
+        .card-color-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #3f3f46; }
+        .card-materials { font-size: 10px; color: #52525b; margin-top: 4px; }
+        .card-source-badge {
+            display: inline-block; font-size: 9px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; padding: 2px 6px; border-radius: 4px; margin-top: 4px;
+        }
+        .badge-resale { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .badge-retail { background: rgba(74,222,128,0.1); color: #4ade80; }
+        .result-card a { display: block; color: inherit; text-decoration: none; }
+        /* Resale toggle */
+        .toggle-wrap {
+            display: flex; align-items: center; gap: 8px; font-size: 13px; color: #a1a1aa;
+        }
+        .toggle-switch {
+            position: relative; width: 36px; height: 20px; cursor: pointer;
+        }
+        .toggle-switch input { display: none; }
+        .toggle-slider {
+            position: absolute; inset: 0; background: #3f3f46; border-radius: 10px;
+            transition: background 0.2s;
+        }
+        .toggle-slider::after {
+            content: ''; position: absolute; width: 16px; height: 16px;
+            left: 2px; top: 2px; background: #e4e4e7; border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .toggle-switch input:checked + .toggle-slider { background: #fbbf24; }
+        .toggle-switch input:checked + .toggle-slider::after { transform: translateX(16px); }
+
+        /* Score breakdown */
+        .score-breakdown {
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid #27272a;
+            display: none;
+        }
+        .score-breakdown.visible { display: block; }
+        .score-bar-row {
+            display: flex; align-items: center; gap: 6px;
+            margin: 3px 0; font-size: 10px; color: #71717a;
+        }
+        .score-bar-label { width: 60px; text-align: right; flex-shrink: 0; }
+        .score-bar-track {
+            flex: 1; height: 4px; background: #27272a; border-radius: 2px; overflow: hidden;
+        }
+        .score-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+        .score-bar-val { width: 32px; text-align: right; flex-shrink: 0; }
+        .btn-scores {
+            background: none; border: none; color: #52525b; font-size: 11px;
+            cursor: pointer; margin-top: 6px; padding: 0;
+        }
+        .btn-scores:hover { color: #818cf8; }
+
+        .error-msg {
+            display: none; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+            color: #fca5a5; padding: 12px 16px; border-radius: 8px; margin: 16px 0; font-size: 14px;
+        }
+        .error-msg.visible { display: block; }
+
+        @media (max-width: 640px) {
+            .upload-zone { padding: 40px 20px; }
+            .results-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .preview-container { flex-direction: column; text-align: center; }
+            .filters-row { flex-direction: column; }
+            .filter-group input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Fashion Search</h1>
+            <p>Upload a photo — segmentation, CLIP vector, multi-signal reranking from 98K+ products</p>
+        </header>
+
+        <!-- Upload -->
+        <div class="upload-zone" id="drop-zone">
+            <div id="upload-placeholder">
+                <div class="upload-icon">&#128248;</div>
+                <div class="upload-text">Drag & drop image or <span>browse</span></div>
+                <div class="upload-hint">JPG, PNG, WEBP — max 10 MB</div>
+            </div>
+            <div id="upload-preview" style="display:none">
+                <div class="preview-container">
+                    <img class="preview-img" id="preview-img" src="" alt="preview">
+                    <div class="preview-info">
+                        <div class="preview-name" id="preview-name"></div>
+                        <div class="preview-size" id="preview-size"></div>
+                    </div>
+                    <button class="btn btn-outline" onclick="clearUpload(event)">Clear</button>
+                    <button class="btn btn-primary" id="btn-search" onclick="runSearch()">Search</button>
+                </div>
+            </div>
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-panel" id="filters-panel">
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Brand</label>
+                    <input type="text" id="filter-brand" placeholder="e.g. Balenciaga">
+                </div>
+                <div class="filter-group">
+                    <label>Price min</label>
+                    <input type="number" id="filter-price-min" placeholder="$0" min="0">
+                </div>
+                <div class="filter-group">
+                    <label>Price max</label>
+                    <input type="number" id="filter-price-max" placeholder="$10000" min="0">
+                </div>
+                <div class="filter-group">
+                    <label>Show per page</label>
+                    <select id="filter-topk">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="justify-content:flex-end;">
+                    <label>Resale / Archive</label>
+                    <div class="toggle-wrap">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="filter-resale" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span id="resale-label" style="font-size:11px;color:#fbbf24">ON</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runSearch()" style="height:37px;align-self:flex-end;">Apply</button>
+            </div>
+            <div class="category-chips" id="category-chips">
+                <div class="chip active" data-cat="" onclick="toggleCategory(this)">All</div>
+            </div>
+        </div>
+
+        <!-- Pipeline -->
+        <div class="pipeline-status" id="pipeline-status">
+            <div class="pipeline-step" id="step-preprocess">
+                <span class="step-icon">1</span>
+                <span>Segmentation: removing background & cropping...</span>
+                <span class="step-time"></span>
+            </div>
+            <div class="pipeline-step" id="step-embed">
+                <span class="step-icon">2</span>
+                <span>Creating CLIP vector (512-dim)...</span>
+                <span class="step-time"></span>
+            </div>
+            <div class="pipeline-step" id="step-retrieve">
+                <span class="step-icon">3</span>
+                <span>Vector search: top 200 candidates from Qdrant...</span>
+                <span class="step-time"></span>
+            </div>
+            <div class="pipeline-step" id="step-rerank">
+                <span class="step-icon">4</span>
+                <span>Multi-signal reranking (6 signals)...</span>
+                <span class="step-time"></span>
+            </div>
+            <div class="query-info" id="query-info"></div>
+            <div class="pipeline-total" id="pipeline-total"></div>
+        </div>
+
+        <div class="error-msg" id="error-msg"></div>
+
+        <!-- Results -->
+        <div class="results-header" id="results-header">
+            <h2>Results</h2>
+            <span class="results-count" id="results-count"></span>
+        </div>
+        <div class="results-grid" id="results-grid"></div>
+        <div class="btn-load-more" id="btn-load-more" onclick="loadMore()">Load more</div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let currentCategory = '';
+        let allResults = [];
+        let filteredResults = [];
+        let displayedCount = 0;
+        let pageSize = 5;
+        const resaleSources = ['grailed'];
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const placeholder = document.getElementById('upload-placeholder');
+        const preview = document.getElementById('upload-preview');
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => { if (!selectedFile) fileInput.click(); });
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault(); dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', e => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            const valid = ['image/jpeg','image/png','image/webp'];
+            if (!valid.includes(file.type)) { showError('Unsupported format. Use JPG, PNG or WEBP.'); return; }
+            if (file.size > 10*1024*1024) { showError('File too large. Max 10 MB.'); return; }
+            selectedFile = file;
+            document.getElementById('preview-img').src = URL.createObjectURL(file);
+            document.getElementById('preview-name').textContent = file.name;
+            document.getElementById('preview-size').textContent = (file.size/1024).toFixed(0) + ' KB';
+            placeholder.style.display = 'none';
+            preview.style.display = 'block';
+            dropZone.classList.add('has-image');
+            document.getElementById('filters-panel').classList.add('visible');
+            hideError();
+            loadCategories();
+        }
+
+        function clearUpload(e) {
+            e.stopPropagation();
+            selectedFile = null;
+            fileInput.value = '';
+            placeholder.style.display = '';
+            preview.style.display = 'none';
+            dropZone.classList.remove('has-image');
+            document.getElementById('pipeline-status').classList.remove('visible');
+            document.getElementById('results-header').classList.remove('visible');
+            document.getElementById('results-grid').innerHTML = '';
+            document.getElementById('filters-panel').classList.remove('visible');
+            document.getElementById('btn-load-more').style.display = 'none';
+            allResults = [];
+            displayedCount = 0;
+        }
+
+        // Categories
+        async function loadCategories() {
+            try {
+                const resp = await fetch('/api/categories');
+                const data = await resp.json();
+                const chips = document.getElementById('category-chips');
+                const existing = chips.querySelectorAll('.chip:not(:first-child)');
+                existing.forEach(b => b.remove());
+                data.categories.forEach(cat => {
+                    const el = document.createElement('div');
+                    el.className = 'chip' + (currentCategory === cat ? ' active' : '');
+                    el.dataset.cat = cat;
+                    el.textContent = cat;
+                    el.onclick = () => toggleCategory(el);
+                    chips.appendChild(el);
+                });
+            } catch(e) {}
+        }
+
+        function toggleCategory(el) {
+            const cat = el.dataset.cat || '';
+            if (currentCategory === cat && cat !== '') {
+                currentCategory = '';
+            } else {
+                currentCategory = cat;
+            }
+            document.querySelectorAll('.chip').forEach(c => {
+                c.classList.toggle('active',
+                    (c.dataset.cat === currentCategory) ||
+                    (currentCategory === '' && (c.dataset.cat === '' || !c.dataset.cat))
+                );
+            });
+        }
+
+        // Search
+        async function runSearch() {
+            if (!selectedFile) return;
+            const btn = document.getElementById('btn-search');
+            btn.disabled = true;
+            btn.textContent = 'Searching...';
+            hideError();
+
+            pageSize = parseInt(document.getElementById('filter-topk').value) || 5;
+
+            const status = document.getElementById('pipeline-status');
+            status.classList.add('visible');
+            resetPipeline();
+            activateStep('step-preprocess');
+
+            const timers = [
+                setTimeout(() => activateStep('step-embed'), 800),
+                setTimeout(() => activateStep('step-retrieve'), 1500),
+                setTimeout(() => activateStep('step-rerank'), 1800),
+            ];
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            const url = new URL('/api/search', location.origin);
+            url.searchParams.set('top_k', '30');
+            if (currentCategory) url.searchParams.set('category', currentCategory);
+
+            const brand = document.getElementById('filter-brand').value.trim();
+            if (brand) url.searchParams.set('brand_hint', brand);
+
+            const pmin = document.getElementById('filter-price-min').value;
+            const pmax = document.getElementById('filter-price-max').value;
+            if (pmin) url.searchParams.set('price_min', pmin);
+            if (pmax) url.searchParams.set('price_max', pmax);
+
+            try {
+                const resp = await fetch(url, { method: 'POST', body: formData });
+                timers.forEach(clearTimeout);
+                if (!resp.ok) {
+                    const err = await resp.json().catch(() => ({ detail: 'Search failed' }));
+                    throw new Error(err.detail || 'Search failed');
+                }
+                const data = await resp.json();
+                showPipelineResults(data.pipeline, data.query_info);
+                allResults = data.results || [];
+                applyResaleFilter();
+                displayedCount = 0;
+                document.getElementById('results-grid').innerHTML = '';
+                renderMore();
+            } catch(err) {
+                showError(err.message);
+                status.classList.remove('visible');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Search';
+            }
+        }
+
+        // Pipeline UI
+        function resetPipeline() {
+            document.querySelectorAll('.pipeline-step').forEach(el => {
+                el.classList.remove('active','done');
+                el.querySelector('.step-time').textContent = '';
+            });
+            document.getElementById('query-info').classList.remove('visible');
+            document.getElementById('query-info').innerHTML = '';
+            document.getElementById('pipeline-total').classList.remove('visible');
+        }
+
+        function activateStep(id) {
+            document.querySelectorAll('.pipeline-step').forEach(el => {
+                if (el.classList.contains('active') && el.id !== id) {
+                    el.classList.remove('active');
+                    el.classList.add('done');
+                    el.querySelector('.step-icon').textContent = '\u2713';
+                }
+            });
+            const step = document.getElementById(id);
+            if (step) step.classList.add('active');
+        }
+
+        function showPipelineResults(pipeline, queryInfo) {
+            const steps = [
+                { id: 'step-preprocess', time: pipeline.preprocess_ms },
+                { id: 'step-embed', time: pipeline.embed_ms },
+                { id: 'step-retrieve', time: pipeline.retrieve_ms },
+                { id: 'step-rerank', time: pipeline.rerank_ms },
+            ];
+            steps.forEach(s => {
+                const el = document.getElementById(s.id);
+                el.classList.remove('active');
+                el.classList.add('done');
+                el.querySelector('.step-icon').textContent = '\u2713';
+                el.querySelector('.step-time').textContent = s.time + ' ms';
+            });
+
+            // Total
+            const total = document.getElementById('pipeline-total');
+            total.classList.add('visible');
+            total.innerHTML = `
+                <span>Total: <strong>${pipeline.total_ms} ms</strong></span>
+                <span>Segmented: ${pipeline.candidates_seg || '?'}</span>
+                <span>Original: ${pipeline.candidates_orig || '?'}</span>
+                <span>Merged: ${pipeline.candidates_merged || '?'}</span>
+                <span>Final: ${pipeline.candidates_after_rerank}</span>
+            `;
+
+            // Query info
+            if (queryInfo) {
+                const qi = document.getElementById('query-info');
+                qi.classList.add('visible');
+                let html = '';
+                if (queryInfo.detected_category) {
+                    html += `<div class="qi-item">
+                        <span class="qi-label">Category:</span>
+                        <span class="qi-badge">${queryInfo.detected_category}</span>
+                        <span style="font-size:11px;color:#52525b">${(queryInfo.category_confidence * 100).toFixed(0)}%</span>
+                    </div>`;
+                }
+                if (queryInfo.original_size) {
+                    html += `<div class="qi-item">
+                        <span class="qi-label">Input:</span>
+                        <span>${queryInfo.original_size[0]}x${queryInfo.original_size[1]}</span>
+                    </div>`;
+                }
+                if (queryInfo.bg_removed) {
+                    const sq = queryInfo.seg_quality != null ? ` ${(queryInfo.seg_quality * 100).toFixed(0)}%` : '';
+                    html += `<div class="qi-item"><span class="qi-badge">BG removed${sq}</span></div>`;
+                }
+                if (queryInfo.dominant_colors_hex && queryInfo.dominant_colors_hex.length) {
+                    html += `<div class="qi-item">
+                        <span class="qi-label">Colors:</span>
+                        <div class="color-dots">
+                            ${queryInfo.dominant_colors_hex.map(c =>
+                                `<div class="color-dot" style="background:${c}" title="${c}"></div>`
+                            ).join('')}
+                        </div>
+                    </div>`;
+                }
+                qi.innerHTML = html;
+            }
+        }
+
+        // Results
+        function renderMore() {
+            const grid = document.getElementById('results-grid');
+            const header = document.getElementById('results-header');
+            const count = document.getElementById('results-count');
+            const loadBtn = document.getElementById('btn-load-more');
+
+            header.classList.add('visible');
+
+            const slice = filteredResults.slice(displayedCount, displayedCount + pageSize);
+            displayedCount += slice.length;
+
+            count.textContent = `Showing ${displayedCount} of ${filteredResults.length}`;
+
+            if (filteredResults.length === 0 && displayedCount === 0) {
+                grid.innerHTML = '<p style="color:#71717a;grid-column:1/-1;text-align:center;padding:40px;">No results found. Try a different image or change filters.</p>';
+                loadBtn.style.display = 'none';
+                return;
+            }
+
+            slice.forEach((r, idx) => {
+                const rank = displayedCount - slice.length + idx + 1;
+                grid.insertAdjacentHTML('beforeend', buildCard(r, rank));
+            });
+
+            loadBtn.style.display = displayedCount < filteredResults.length ? 'block' : 'none';
+        }
+
+        function loadMore() {
+            renderMore();
+        }
+
+        function buildCard(r, rank) {
+            const imgSrc = r.image_local ? r.image_url : `/api/proxy-image?url=${encodeURIComponent(r.image_url)}`;
+            const price = r.price && r.price !== 'nan' && r.price > 0 ? `$${parseFloat(r.price).toFixed(0)}` : '';
+            const finalScore = r.final_score ? (r.final_score * 100).toFixed(1) : (r.score * 100).toFixed(1);
+            const productUrl = r.url && r.url !== 'nan' && r.url !== '' ? r.url : '#';
+            const brand = r.brand && r.brand !== 'nan' ? r.brand : '';
+            const name = r.name && r.name !== 'nan' ? r.name : 'Unknown';
+            const cat = r.vector_group && r.vector_group !== 'nan' ? r.vector_group : '';
+            const materials = r.detected_materials && r.detected_materials.length ?
+                r.detected_materials.join(', ') : '';
+            const cardId = `card-${rank}`;
+
+            // Score bars
+            const scores = r.scores || {};
+            const bars = [
+                { label: 'Image', val: scores.image || 0, color: '#818cf8', w: 0.45 },
+                { label: 'Text', val: scores.text || 0, color: '#a78bfa', w: 0.18 },
+                { label: 'Category', val: scores.category || 0, color: '#4ade80', w: 0.12 },
+                { label: 'Color', val: scores.color || 0, color: '#fb923c', w: 0.05 },
+                { label: 'Brand', val: scores.brand || 0, color: '#f472b6', w: 0.05 },
+                { label: 'Tier', val: scores.tier || 0, color: '#fbbf24', w: 0.10 },
+                { label: 'Popular.', val: scores.popularity || 0, color: '#38bdf8', w: 0.05 },
+            ];
+
+            // Source badge
+            const resaleSources = ['grailed'];
+            const isResale = resaleSources.includes(r.source);
+            const sourceLabel = r.source || '';
+            const sourceBadge = isResale
+                ? `<span class="card-source-badge badge-resale">${sourceLabel} — resale</span>`
+                : (sourceLabel ? `<span class="card-source-badge badge-retail">${sourceLabel}</span>` : '');
+
+            const barsHtml = bars.map(b => `
+                <div class="score-bar-row">
+                    <span class="score-bar-label">${b.label}</span>
+                    <div class="score-bar-track">
+                        <div class="score-bar-fill" style="width:${(b.val*100).toFixed(0)}%;background:${b.color}"></div>
+                    </div>
+                    <span class="score-bar-val">${(b.val*100).toFixed(0)}%</span>
+                </div>
+            `).join('');
+
+            // Colors
+            const colorsHtml = r.dominant_colors_hex && r.dominant_colors_hex.length ?
+                `<div class="card-colors">${r.dominant_colors_hex.slice(0,5).map(c =>
+                    `<div class="card-color-dot" style="background:${c}"></div>`
+                ).join('')}</div>` : '';
+
+            return `
+                <div class="result-card">
+                    <a href="${productUrl}" target="_blank" rel="noopener">
+                        <img src="${imgSrc}" alt="${name}" loading="lazy"
+                             onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 267%22><rect fill=%22%2327272a%22 width=%22200%22 height=%22267%22/><text x=%22100%22 y=%22134%22 fill=%22%2352525b%22 text-anchor=%22middle%22 font-size=%2214%22>No image</text></svg>'">
+                    </a>
+                    <div class="card-body">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <div class="card-brand">${brand}</div>
+                            <span style="font-size:10px;color:#3f3f46">#${rank}</span>
+                        </div>
+                        <div class="card-name">${name}</div>
+                        <div class="card-meta">
+                            <span class="card-price">${price}</span>
+                            <span class="card-score-badge">${finalScore}%</span>
+                        </div>
+                        ${cat ? `<div class="card-category">${cat}${r.detected_category && r.detected_category !== cat ? ' / ' + r.detected_category : ''}</div>` : ''}
+                        ${colorsHtml}
+                        ${materials ? `<div class="card-materials">${materials}</div>` : ''}
+                        ${sourceBadge}
+                        <button class="btn-scores" onclick="toggleScores('${cardId}',event)">Score breakdown</button>
+                        <div class="score-breakdown" id="${cardId}">
+                            ${barsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleScores(id, e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const el = document.getElementById(id);
+            el.classList.toggle('visible');
+        }
+
+        // Error
+        function showError(msg) {
+            const el = document.getElementById('error-msg');
+            el.textContent = msg; el.classList.add('visible');
+        }
+        function hideError() {
+            document.getElementById('error-msg').classList.remove('visible');
+        }
+
+        // Ctrl+V paste image from clipboard
+        document.addEventListener('paste', e => {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    const blob = item.getAsFile();
+                    if (blob) {
+                        const ext = item.type.split('/')[1] || 'png';
+                        const file = new File([blob], `pasted.${ext}`, { type: item.type });
+                        handleFile(file);
+                    }
+                    return;
+                }
+            }
+        });
+
+        // Resale filter
+        function applyResaleFilter() {
+            const showResale = document.getElementById('filter-resale').checked;
+            filteredResults = showResale
+                ? allResults
+                : allResults.filter(r => !resaleSources.includes(r.source));
+        }
+
+        document.getElementById('filter-resale').addEventListener('change', function() {
+            document.getElementById('resale-label').textContent = this.checked ? 'ON' : 'OFF';
+            document.getElementById('resale-label').style.color = this.checked ? '#fbbf24' : '#52525b';
+            applyResaleFilter();
+            displayedCount = 0;
+            document.getElementById('results-grid').innerHTML = '';
+            renderMore();
+        });
+
+        // Keyboard shortcut: Enter to search
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && selectedFile && !document.getElementById('btn-search').disabled) {
+                runSearch();
+            }
+        });
+    </script>
+</body>
+</html>

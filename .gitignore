@@ -1,0 +1,40 @@
+# Data files (too large for GitHub)
+data/dataset/
+data/wardrobe/
+data/wardrobe.db
+data/catalog.db
+data/faiss.index
+data/embeddings/
+data/*.json
+data/*.html
+data/*.txt
+data/ssense_*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+web/node_modules/
+web/.next/
+web/out/
+
+# Env
+.env
+.env*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Deploy
+deploy/
+
+# Test repo extras
+data/
+models/
+checkpoints/
+landing/
+messenger/node_modules/
